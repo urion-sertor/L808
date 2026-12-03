@@ -114,6 +114,16 @@ T-A01 se hace **pronto** (días 2–4), para que Pol pueda conectar M-15/M-16. T
 | T-E10, T-E11, T-E12 | ⬜ Pendiente |
 | T-A03 | ⬜ Pendiente |
 | T-A04, T-A05, T-A06 | ⬜ Pendiente |
-| T-M01 | ⬜ Pendiente |
+| T-M01 | ✅ Hecha |
+| T-M02 | ✅ Hecha |
+| T-M03 | ✅ Hecha |
+| T-M10 | ✅ Hecha |
+| T-M11 | ✅ Hecha |
+| T-M12 | ✅ Hecha |
+| T-M13 | ✅ Hecha |
+| T-M14 | ✅ Hecha |
+| T-M15 | ✅ Hecha |
+| T-M16 | ✅ Hecha |
+| T-X07 (APK) | 🟨 En curso (se genera cuando estén M-03 a M-10) |
 
 (Cada uno actualiza esta tabla en su *pull request*: ⬜ Pendiente · 🟨 En curso · ✅ Hecha.)
