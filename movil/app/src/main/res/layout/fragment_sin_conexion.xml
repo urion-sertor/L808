@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- M-99 · Sin conexión («Se ha cortado el beat») -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/fondo_oscuro"
@@ -22,7 +23,7 @@
             android:layout_gravity="center"
             android:contentDescription="Sin conexión"
             android:src="@drawable/ic_sin_wifi"
-            android:tint="@color/rojo_error" />
+            app:tint="@color/rojo_error" />
     </FrameLayout>
 
     <TextView

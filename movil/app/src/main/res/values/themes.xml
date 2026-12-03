@@ -187,7 +187,7 @@
     <style name="L808.OpcionIcono">
         <item name="android:layout_width">22dp</item>
         <item name="android:layout_height">22dp</item>
-        <item name="android:tint">@color/verde</item>
+        <item name="tint">@color/verde</item>
         <item name="android:importantForAccessibility">no</item>
     </style>
 
@@ -204,7 +204,7 @@
         <item name="android:layout_width">20dp</item>
         <item name="android:layout_height">20dp</item>
         <item name="android:src">@drawable/ic_flecha</item>
-        <item name="android:tint">@color/texto_suave</item>
+        <item name="tint">@color/texto_suave</item>
         <item name="android:importantForAccessibility">no</item>
     </style>
 
