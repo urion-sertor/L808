@@ -38,8 +38,8 @@ public class ServicioEntrada
 {
     public string Nombre { get; set; } = "";
     public string Descripcion { get; set; } = "";
-    public int DuracionMin { get; set; }
-    public decimal Precio { get; set; }
+    public int? DuracionMin { get; set; }      // null = no se ha elegido (la API lo marca como obligatorio)
+    public decimal? Precio { get; set; }       // null = vacío o no es un número
     public bool ActivoApp { get; set; } = true;
 }
 

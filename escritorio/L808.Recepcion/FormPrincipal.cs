@@ -50,7 +50,7 @@ public class FormPrincipal : Form
     {
         Seccion.Agenda => new PendienteView("Agenda del día", "E-02 · Oriol (T-E04)"),          // → new AgendaView()
         Seccion.Reservas => new PendienteView("Buscar reservas", "E-04 · Oriol (T-E06)"),       // → new BuscarReservasView()
-        Seccion.Servicios => new PendienteView("Servicios", "E-05 · Enrique (T-E07)"),         // → new ServiciosView()
+        Seccion.Servicios => new ServiciosView(),
         _ => throw new ArgumentOutOfRangeException(nameof(seccion)),
     };
 
@@ -75,7 +75,9 @@ public class FormPrincipal : Form
     {
         var anterior = panelContenido.Controls.Cast<Control>().ToList();
         panelContenido.Controls.Clear();
-        foreach (var c in anterior) c.Dispose();
+        // Se liberan un poco después: puede que el clic que ha cambiado de vista venga de un botón de la vista vieja
+        if (anterior.Count > 0 && IsHandleCreated)
+            BeginInvoke(() => anterior.ForEach(c => c.Dispose()));
 
         vista.Dock = DockStyle.Fill;
         panelContenido.Controls.Add(vista);

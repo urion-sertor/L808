@@ -20,6 +20,8 @@ C# · .NET 8 · Windows Forms. Specs: `specs/escritorio/spec.md` y `specs/plan.m
 | `FormPrincipal.cs` | Barra lateral + área de contenido | Enrique |
 | `Vistas/VistaBase.cs` | Clase base de todas las vistas (`CargarAsync`, `ManejarError`) | Enrique |
 | `Vistas/SinConexionView.cs` | E-99 | Enrique |
+| `Vistas/ServiciosView.cs` | E-05 Servicios | Enrique |
+| `Vistas/ServicioForm.cs` | E-06 Crear servicio y E-06b Editar servicio | Enrique |
 | `Vistas/PendienteView.cs` | Hueco temporal hasta que cada vista esté hecha | — |
 
 ## Cómo se hace una vista nueva (Oriol: AgendaView, BuscarReservasView)
