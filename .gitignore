@@ -19,3 +19,13 @@ api/uploads/
 # Sistema
 .DS_Store
 Thumbs.db
+
+# App móvil (Android Studio): carpetas que se generan solas al compilar
+movil/**/build/
+movil/.gradle/
+movil/.kotlin/
+movil/local.properties
+movil/.idea/
+*.apk
+# ...menos el APK final de la entrega, que sí se sube
+!entregables/*.apk
