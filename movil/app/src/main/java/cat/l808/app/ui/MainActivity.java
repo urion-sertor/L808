@@ -10,6 +10,7 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import cat.l808.app.R;
 import cat.l808.app.ui.comun.PendienteFragment;
+import cat.l808.app.ui.perfil.PerfilFragment;
 
 /**
  * Pantalla principal de la app (cuando ya se ha iniciado sesión).
@@ -63,7 +64,7 @@ public class MainActivity extends AppCompatActivity {
             return PendienteFragment.nuevo("Mis sesiones (M-08)");
         }
         if (idPestana == R.id.nav_perfil) {
-            return PendienteFragment.nuevo("Perfil (M-11)");
+            return new PerfilFragment();
         }
         // TODO Adrián: cambiar por new InicioFragment() (M-03)
         return PendienteFragment.nuevo("Inicio y catálogo (M-03)");

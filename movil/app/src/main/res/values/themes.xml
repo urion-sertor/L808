@@ -172,6 +172,58 @@
         <item name="android:paddingBottom">20dp</item>
     </style>
 
+    <!-- Una fila de la lista de opciones del perfil (icono verde, texto y flecha) -->
+    <style name="L808.Opcion">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:padding">16dp</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+    </style>
+
+    <style name="L808.OpcionIcono">
+        <item name="android:layout_width">22dp</item>
+        <item name="android:layout_height">22dp</item>
+        <item name="android:tint">@color/verde</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+
+    <style name="L808.OpcionTexto">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">14dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/blanco</item>
+    </style>
+
+    <style name="L808.OpcionFlecha">
+        <item name="android:layout_width">20dp</item>
+        <item name="android:layout_height">20dp</item>
+        <item name="android:src">@drawable/ic_flecha</item>
+        <item name="android:tint">@color/texto_suave</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+
+    <!-- Círculo de color para elegir el color del avatar (M-12) -->
+    <style name="L808.CirculoColor">
+        <item name="android:layout_width">40dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:layout_marginStart">7dp</item>
+        <item name="android:layout_marginEnd">7dp</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+    </style>
+
+    <!-- Línea fina que separa las filas de una lista -->
+    <style name="L808.Separador">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">1dp</item>
+        <item name="android:background">@color/borde</item>
+    </style>
+
     <!-- Rueda de carga (estado CARGANDO). Oculta hasta que se pide algo a la API -->
     <style name="L808.Cargando">
         <item name="android:layout_width">wrap_content</item>

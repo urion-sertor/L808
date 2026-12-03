@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- M-11 · Perfil -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            style="@style/L808.Titulo"
+            android:layout_marginTop="8dp"
+            android:text="Perfil" />
+
+        <!-- Avatar + nombre, email y sesiones hechas -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <!-- El avatar: o las iniciales sobre un círculo de color, o la foto encima -->
+            <FrameLayout
+                android:layout_width="72dp"
+                android:layout_height="72dp">
+
+                <TextView
+                    android:id="@+id/avatar_iniciales"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:fontFamily="@font/archivo_black"
+                    android:gravity="center"
+                    android:textColor="@color/fondo_oscuro"
+                    android:textSize="24sp" />
+
+                <ImageView
+                    android:id="@+id/avatar_foto"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="Foto de perfil"
+                    android:visibility="invisible" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/texto_nombre"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/blanco"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/texto_email"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/texto_suave"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/texto_sesiones"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/texto_suave"
+                    android:textSize="14sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <ProgressBar
+            android:id="@+id/cargando"
+            style="@style/L808.Cargando" />
+
+        <TextView
+            android:id="@+id/texto_error"
+            style="@style/L808.Error" />
+
+        <!-- Lista de opciones -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:background="@drawable/fondo_tarjeta"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:id="@+id/opcion_datos"
+                style="@style/L808.Opcion">
+
+                <ImageView
+                    style="@style/L808.OpcionIcono"
+                    android:src="@drawable/ic_persona" />
+
+                <TextView
+                    style="@style/L808.OpcionTexto"
+                    android:text="Datos y avatar" />
+
+                <ImageView style="@style/L808.OpcionFlecha" />
+            </LinearLayout>
+
+            <View style="@style/L808.Separador" />
+
+            <LinearLayout
+                android:id="@+id/opcion_password"
+                style="@style/L808.Opcion">
+
+                <ImageView
+                    style="@style/L808.OpcionIcono"
+                    android:src="@drawable/ic_candado" />
+
+                <TextView
+                    style="@style/L808.OpcionTexto"
+                    android:text="Cambiar contraseña" />
+
+                <ImageView style="@style/L808.OpcionFlecha" />
+            </LinearLayout>
+
+            <View style="@style/L808.Separador" />
+
+            <LinearLayout
+                android:id="@+id/opcion_sesiones"
+                style="@style/L808.Opcion">
+
+                <ImageView
+                    style="@style/L808.OpcionIcono"
+                    android:src="@drawable/ic_lista" />
+
+                <TextView
+                    style="@style/L808.OpcionTexto"
+                    android:text="Próximas sesiones e historial" />
+
+                <ImageView style="@style/L808.OpcionFlecha" />
+            </LinearLayout>
+
+            <View style="@style/L808.Separador" />
+
+            <LinearLayout
+                android:id="@+id/opcion_negocio"
+                style="@style/L808.Opcion">
+
+                <ImageView
+                    style="@style/L808.OpcionIcono"
+                    android:src="@drawable/ic_info" />
+
+                <TextView
+                    style="@style/L808.OpcionTexto"
+                    android:text="Sobre el negocio" />
+
+                <ImageView style="@style/L808.OpcionFlecha" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/boton_cerrar_sesion"
+            style="@style/L808.BotonRojo"
+            android:layout_marginTop="24dp"
+            android:text="Cerrar sesión"
+            app:icon="@drawable/ic_salir" />
+    </LinearLayout>
+</ScrollView>
