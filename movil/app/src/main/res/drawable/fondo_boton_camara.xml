@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Círculo blanco del botón de la cámara (subir foto), con borde del color del fondo -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/fondo_claro" />
+    <stroke android:width="3dp" android:color="@color/fondo_oscuro" />
+</shape>

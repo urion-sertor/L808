@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Colores del Figma de L808 (constitución, sección 8) -->
+<resources>
+    <color name="fondo_oscuro">#0E0F11</color>
+    <color name="fondo_claro">#EEF1EF</color>
+    <color name="verde">#12D3A0</color>
+    <color name="verde_oscuro">#0B7A5C</color>
+    <color name="blanco">#FFFFFF</color>
+    <color name="tarjeta">#16191C</color>
+    <color name="borde">#262A2E</color>
+    <color name="texto_suave">#9AA19E</color>
+    <color name="rojo_error">#FF6B5A</color>
+</resources>
