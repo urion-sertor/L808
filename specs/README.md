@@ -15,6 +15,9 @@ Trabajamos con **SDD**: primero se escribe *qué* hay que construir y *cómo*, y
 | [`movil/spec.md`](movil/spec.md) | Qué hace cada pantalla del móvil: historias de usuario y criterios de aceptación | Pol y Adrián |
 | [`escritorio/spec.md`](escritorio/spec.md) | Lo mismo para el escritorio | Enrique y Oriol |
 | [`api/recuperar-password.md`](api/recuperar-password.md) | Ampliación de la API: recuperar la contraseña con un código por email | Enrique (y Pol para las pantallas) |
+| [`api/mover-reserva-y-festivos.md`](api/mover-reserva-y-festivos.md) | Ampliación de la API: mover una reserva de hora y cerrar días | Enrique (y Oriol y Adrián para las pantallas) |
+| [`api/openapi.json`](api/openapi.json) | El esquema de la API: la fuente de verdad para los DTOs y los mocks | Todos |
+| [`entrega.md`](entrega.md) | Qué pide el enunciado, cómo se evalúa y qué hay que entregar | Todos |
 | [`plan.md`](plan.md) | Cómo se construye: estructura de carpetas, clases, qué endpoint usa cada pantalla | Todos |
 | [`tareas.md`](tareas.md) | Lista de tareas con responsable, dependencias y cuándo está hecha | Todos |
 
@@ -27,6 +30,6 @@ Trabajamos con **SDD**: primero se escribe *qué* hay que construir y *cómo*, y
 
 ## Lo que ya existe y no se toca
 
-- La **API** (`api/`) y la **base de datos** (`database/l808.sql`) del Sprint 2. Funcionan y están probadas (77 peticiones de Postman en verde). La única ampliación del Sprint 3 es la recuperación de contraseña (`api/recuperar-password.md`), que hace Enrique.
+- La **API** (`api/`) y la **base de datos** (`database/l808.sql`) del Sprint 2. Funcionan y están probadas (77 peticiones de Postman en verde). Las ampliaciones del Sprint 3 (recuperar la contraseña, mover reservas y días cerrados) las hace Enrique y están en `api/`.
 - El **prototipo de Figma** del Sprint 1: es el diseño que hay que reproducir.
 - La **memoria técnica** del Sprint 2: tiene el catálogo completo de endpoints con ejemplos de JSON.
