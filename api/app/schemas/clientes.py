@@ -67,6 +67,26 @@ class PasswordIn(BaseModel):
     password_nueva: str = Field(min_length=8, max_length=72, examples=["nuevaClave808"])
 
 
+class EmailIn(BaseModel):
+    """Pedir un código de recuperación (M-15)."""
+    email: EmailStr = Field(examples=["djgroma@gmail.com"])
+
+
+class RestablecerIn(BaseModel):
+    """Poner una contraseña nueva con el código recibido (M-16)."""
+    email: EmailStr = Field(examples=["djgroma@gmail.com"])
+    codigo: str = Field(examples=["004821"])
+    password_nueva: str = Field(min_length=8, max_length=72, examples=["nuevaClave808"])
+
+    @field_validator("codigo")
+    @classmethod
+    def codigo_valido(cls, v: str) -> str:
+        v = v.replace(" ", "")
+        if len(v) != 6 or not v.isdigit():
+            raise ValueError("El código tiene 6 cifras")
+        return v
+
+
 # ---------------------------------------------------------------- salida
 class ClienteOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)

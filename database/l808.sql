@@ -1,6 +1,7 @@
 -- =====================================================================
 --  L808 · Sistema de reservas del estudio de freestyle
 --  Projecte guiat 2º DAM · Sprint 2 · Base de datos
+--  (Sprint 3: tabla codigos_recuperacion para recuperar la contraseña)
 --
 --  Motor: MySQL 8 / MariaDB 10.11 (XAMPP)
 --  Uso:   phpMyAdmin → Importar este archivo, o desde consola:
@@ -123,6 +124,28 @@ CREATE TABLE reservas (
 CREATE INDEX idx_reservas_inicio         ON reservas (inicio);
 CREATE INDEX idx_reservas_cliente_inicio ON reservas (id_cliente, inicio);
 CREATE INDEX idx_reservas_estado_inicio  ON reservas (estado, inicio);
+
+-- ---------------------------------------------------------------------
+--  codigos_recuperacion: códigos de 6 cifras para "¿Has olvidado la
+--  contraseña?" (Sprint 3). Se guarda el hash, nunca el código.
+--  ON DELETE CASCADE: sin su cliente, un código no sirve para nada.
+-- ---------------------------------------------------------------------
+CREATE TABLE codigos_recuperacion (
+    id_codigo     INT UNSIGNED     NOT NULL AUTO_INCREMENT,
+    id_cliente    INT UNSIGNED     NOT NULL,
+    codigo_hash   VARCHAR(255)     NOT NULL,
+    caduca_en     DATETIME         NOT NULL,
+    intentos      TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    usado         BOOLEAN          NOT NULL DEFAULT FALSE,
+    creado_en     TIMESTAMP        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT pk_codigos_recuperacion PRIMARY KEY (id_codigo),
+    CONSTRAINT fk_codigos_cliente FOREIGN KEY (id_cliente)
+        REFERENCES clientes (id_cliente) ON UPDATE RESTRICT ON DELETE CASCADE,
+    CONSTRAINT ck_codigos_intentos CHECK (intentos <= 5)
+) ENGINE = InnoDB;
+
+CREATE INDEX idx_codigos_cliente ON codigos_recuperacion (id_cliente, creado_en);
 
 
 -- =====================================================================

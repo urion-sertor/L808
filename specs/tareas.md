@@ -90,8 +90,12 @@ T-A01 se hace **pronto** (días 2–4), para que Pol pueda conectar M-15/M-16.
 
 | ID | Estado |
 |---|---|
-| T-E01 | ⬜ Pendiente |
+| T-E01 | ✅ Hecha |
+| T-E02 | ✅ Hecha |
+| T-E03 | ✅ Hecha |
+| T-E09 | ✅ Hecha |
+| T-A01 | ✅ Hecha |
+| T-A02 | ✅ Hecha |
 | T-M01 | ⬜ Pendiente |
-| T-A01 | ⬜ Pendiente |
 
 (Cada uno actualiza esta tabla en su *pull request*: ⬜ Pendiente · 🟨 En curso · ✅ Hecha.)
