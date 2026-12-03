@@ -79,7 +79,9 @@ public class Formatos {
 
     /** "25 €" si no tiene decimales, "12,50 €" si los tiene */
     public static String precio(double euros) {
-        DecimalFormat formato = new DecimalFormat("#,##0.##", new DecimalFormatSymbols(new Locale("es", "ES")));
+        boolean sinDecimales = euros == Math.floor(euros);
+        String patron = sinDecimales ? "#,##0" : "#,##0.00";
+        DecimalFormat formato = new DecimalFormat(patron, new DecimalFormatSymbols(Locale.forLanguageTag("es-ES")));
         return formato.format(euros) + " €";
     }
 
