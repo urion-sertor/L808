@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- M-12 · Datos y avatar -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <!-- Cabecera: botón atrás + título -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/boton_atras"
+                    style="@style/L808.BotonAtras" />
+
+                <TextView
+                    style="@style/L808.TituloBarra"
+                    android:text="Datos y avatar" />
+            </LinearLayout>
+
+            <!-- Avatar grande con el botón de la cámara para subir una foto -->
+            <FrameLayout
+                android:layout_width="104dp"
+                android:layout_height="100dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="24dp">
+
+                <TextView
+                    android:id="@+id/avatar_iniciales"
+                    android:layout_width="92dp"
+                    android:layout_height="92dp"
+                    android:fontFamily="@font/archivo_black"
+                    android:gravity="center"
+                    android:textColor="@color/fondo_oscuro"
+                    android:textSize="30sp" />
+
+                <ImageView
+                    android:id="@+id/avatar_foto"
+                    android:layout_width="92dp"
+                    android:layout_height="92dp"
+                    android:contentDescription="Foto de perfil"
+                    android:visibility="invisible" />
+
+                <ImageButton
+                    android:id="@+id/boton_foto"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_gravity="bottom|end"
+                    android:background="@drawable/fondo_boton_camara"
+                    android:contentDescription="Subir foto"
+                    android:padding="8dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_camara"
+                    android:tint="@color/fondo_oscuro" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center"
+                android:text="Sube una foto o elige un color"
+                android:textColor="@color/texto_suave"
+                android:textSize="13sp" />
+
+            <!-- Los 4 colores del avatar. En "tag" está el color que se envía a la API -->
+            <LinearLayout
+                android:id="@+id/fila_colores"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/color_verde"
+                    style="@style/L808.CirculoColor"
+                    android:contentDescription="Color verde"
+                    android:tag="#12D3A0" />
+
+                <ImageView
+                    android:id="@+id/color_azul"
+                    style="@style/L808.CirculoColor"
+                    android:contentDescription="Color azul"
+                    android:tag="#7AA7FF" />
+
+                <ImageView
+                    android:id="@+id/color_amarillo"
+                    style="@style/L808.CirculoColor"
+                    android:contentDescription="Color amarillo"
+                    android:tag="#F5B841" />
+
+                <ImageView
+                    android:id="@+id/color_rosa"
+                    style="@style/L808.CirculoColor"
+                    android:contentDescription="Color rosa"
+                    android:tag="#F28AB2" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/L808.Etiqueta"
+                android:text="Nombre artístico" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/caja_nombre"
+                style="@style/L808.Campo">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/campo_nombre"
+                    style="@style/L808.Texto"
+                    android:inputType="textPersonName" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/L808.Etiqueta"
+                android:text="Nombre y apellidos" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/caja_nombre_completo"
+                style="@style/L808.Campo">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/campo_nombre_completo"
+                    style="@style/L808.Texto"
+                    android:inputType="textPersonName" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/L808.Etiqueta"
+                android:text="Email" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/caja_email"
+                style="@style/L808.Campo">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/campo_email"
+                    style="@style/L808.Texto"
+                    android:inputType="textEmailAddress" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/L808.Etiqueta"
+                android:text="Teléfono" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/caja_telefono"
+                style="@style/L808.Campo">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/campo_telefono"
+                    style="@style/L808.Texto"
+                    android:inputType="phone" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                android:id="@+id/texto_error"
+                style="@style/L808.Error" />
+
+            <ProgressBar
+                android:id="@+id/cargando"
+                style="@style/L808.Cargando" />
+        </LinearLayout>
+    </ScrollView>
+
+    <View style="@style/L808.Separador" />
+
+    <LinearLayout style="@style/L808.PieBoton">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/boton_guardar"
+            style="@style/L808.Boton"
+            android:text="Guardar cambios" />
+    </LinearLayout>
+</LinearLayout>
