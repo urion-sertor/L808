@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- M-02 · Registro («Crea tu cuenta») -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <!-- Logo pequeño -->
+            <TextView
+                style="@style/L808.Logo"
+                android:layout_width="54dp"
+                android:layout_height="54dp"
+                android:layout_marginTop="16dp"
+                android:textSize="15sp" />
+
+            <TextView
+                style="@style/L808.Titulo"
+                android:layout_marginTop="20dp"
+                android:text="Crea tu cuenta" />
+
+            <TextView
+                style="@style/L808.Subtitulo"
+                android:layout_marginTop="8dp"
+                android:text="Reserva el estudio en dos toques." />
+
+            <TextView
+                style="@style/L808.Etiqueta"
+                android:text="Nombre artístico" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/caja_nombre"
+                style="@style/L808.Campo">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/campo_nombre"
+                    style="@style/L808.Texto"
+                    android:inputType="textPersonName" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/L808.Etiqueta"
+                android:text="Email" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/caja_email"
+                style="@style/L808.Campo">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/campo_email"
+                    style="@style/L808.Texto"
+                    android:inputType="textEmailAddress" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/L808.Etiqueta"
+                android:text="Teléfono" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/caja_telefono"
+                style="@style/L808.Campo">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/campo_telefono"
+                    style="@style/L808.Texto"
+                    android:inputType="phone" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/L808.Etiqueta"
+                android:text="Contraseña" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/caja_password"
+                style="@style/L808.Campo">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/campo_password"
+                    style="@style/L808.Texto"
+                    android:inputType="textPassword" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Error general que no es de un campo concreto -->
+            <TextView
+                android:id="@+id/texto_error"
+                style="@style/L808.Error" />
+
+            <ProgressBar
+                android:id="@+id/cargando"
+                style="@style/L808.Cargando" />
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout style="@style/L808.PieBoton">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/boton_crear"
+            style="@style/L808.Boton"
+            android:text="Crear cuenta" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="¿Ya tienes cuenta? "
+                android:textColor="@color/texto_suave"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/enlace_login"
+                style="@style/L808.Enlace"
+                android:text="@string/inicia_sesion"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>
