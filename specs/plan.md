@@ -115,7 +115,7 @@ escritorio/L808.Recepcion/
 │   ├── ApiConfig.cs          BaseUrl = "http://127.0.0.1:8000"
 │   ├── ApiClient.cs          HttpClient único, token, métodos async por endpoint
 │   └── ApiException.cs       StatusCode + Detail + Errores (lista campo/mensaje)
-├── Modelos/                  Records que reflejan los JSON: Trabajador, Sesion, Servicio,
+├── Modelos/                  Records que reflejan los JSON: Trabajador, SesionTrabajador, Servicio,
 │                             AgendaReserva, AgendaDia, ClienteResumen, Disponibilidad, Franja
 ├── Sesion/
 │   └── SesionManager.cs      Token en memoria + "Mantener la sesión" (%AppData%\L808\sesion.json)
@@ -136,7 +136,7 @@ escritorio/L808.Recepcion/
 ### 3.2 `ApiClient` (métodos)
 
 ```csharp
-Task<Sesion> LoginAsync(string usuario, string password);            // POST /api/trabajadores/login
+Task<SesionTrabajador> LoginAsync(string usuario, string password);            // POST /api/trabajadores/login
 Task<Trabajador> MeAsync();                                          // GET  /api/trabajadores/me
 Task<AgendaDia> AgendaAsync(DateOnly fecha);                         // GET  /api/agenda?fecha=
 Task<List<AgendaReserva>> BuscarAsync(string? cliente, DateOnly? desde, DateOnly? hasta, string? estado); // GET /api/agenda/buscar
