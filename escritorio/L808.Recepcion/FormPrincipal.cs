@@ -48,8 +48,8 @@ public class FormPrincipal : Form
     /// </summary>
     private static VistaBase CrearVista(Seccion seccion) => seccion switch
     {
-        Seccion.Agenda => new PendienteView("Agenda del día", "E-02 · Oriol (T-E04)"),          // → new AgendaView()
-        Seccion.Reservas => new PendienteView("Buscar reservas", "E-04 · Oriol (T-E06)"),       // → new BuscarReservasView()
+        Seccion.Agenda => new AgendaView(),
+        Seccion.Reservas => new BuscarReservasView(),
         Seccion.Servicios => new ServiciosView(),
         _ => throw new ArgumentOutOfRangeException(nameof(seccion)),
     };
