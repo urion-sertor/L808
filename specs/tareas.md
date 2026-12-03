@@ -93,6 +93,8 @@ T-A01 se hace **pronto** (días 2–4), para que Pol pueda conectar M-15/M-16.
 | T-E01 | ✅ Hecha |
 | T-E02 | ✅ Hecha |
 | T-E03 | ✅ Hecha |
+| T-E07 | ✅ Hecha |
+| T-E08 | ✅ Hecha |
 | T-E09 | ✅ Hecha |
 | T-A01 | ✅ Hecha |
 | T-A02 | ✅ Hecha |
