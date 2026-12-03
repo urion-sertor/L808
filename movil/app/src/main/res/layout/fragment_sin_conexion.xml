@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- M-99 · Sin conexión («Se ha cortado el beat») -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fondo_oscuro"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="32dp">
+
+    <!-- Icono del wifi tachado dentro de un círculo discontinuo -->
+    <FrameLayout
+        android:layout_width="104dp"
+        android:layout_height="104dp"
+        android:background="@drawable/circulo_discontinuo">
+
+        <ImageView
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_gravity="center"
+            android:contentDescription="Sin conexión"
+            android:src="@drawable/ic_sin_wifi"
+            android:tint="@color/rojo_error" />
+    </FrameLayout>
+
+    <TextView
+        style="@style/L808.Titulo"
+        android:layout_marginTop="24dp"
+        android:gravity="center"
+        android:text="Se ha cortado el beat"
+        android:textSize="26sp" />
+
+    <TextView
+        style="@style/L808.Subtitulo"
+        android:layout_marginTop="14dp"
+        android:gravity="center"
+        android:text="No hay conexión. Revisa tu wifi o tus datos y vuelve a intentarlo. Tus reservas no se han perdido." />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/boton_reintentar"
+        style="@style/L808.Boton"
+        android:layout_width="wrap_content"
+        android:layout_marginTop="28dp"
+        android:paddingStart="30dp"
+        android:paddingEnd="30dp"
+        android:text="Reintentar" />
+
+    <ProgressBar
+        android:id="@+id/cargando"
+        style="@style/L808.Cargando" />
+</LinearLayout>
