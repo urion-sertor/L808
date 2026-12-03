@@ -4,11 +4,11 @@ import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.fragment.app.FragmentManager;
 
 import cat.l808.app.R;
 import cat.l808.app.sesion.SesionManager;
 import cat.l808.app.ui.MainActivity;
-import cat.l808.app.ui.comun.PendienteFragment;
 
 /**
  * Primera pantalla que se abre. Contiene el login, el registro y recuperar la contraseña.
@@ -29,7 +29,7 @@ public class AuthActivity extends AppCompatActivity {
         if (savedInstanceState == null) {
             getSupportFragmentManager()
                     .beginTransaction()
-                    .replace(R.id.contenedor, PendienteFragment.nuevo("Inicio de sesión (M-01)"))
+                    .replace(R.id.contenedor, new LoginFragment())
                     .commit();
         }
     }
@@ -38,5 +38,17 @@ public class AuthActivity extends AppCompatActivity {
     public void irALaApp() {
         startActivity(new Intent(this, MainActivity.class));
         finish();
+    }
+
+    /**
+     * Cierra M-15 y M-16 y vuelve a M-01 con el email escrito y un aviso verde.
+     * Se usa cuando se ha cambiado la contraseña con el código del email.
+     */
+    public void volverAlLogin(String email, String aviso) {
+        FragmentManager fm = getSupportFragmentManager();
+        fm.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        fm.beginTransaction()
+                .replace(R.id.contenedor, LoginFragment.nuevo(email, aviso))
+                .commit();
     }
 }
