@@ -70,3 +70,16 @@ class Reserva(Base):
     cliente: Mapped[Cliente] = relationship(back_populates="reservas")
     servicio: Mapped[Servicio] = relationship()
     trabajador: Mapped[Optional[Trabajador]] = relationship()
+
+
+class CodigoRecuperacion(Base):
+    """Código de 6 cifras para recuperar la contraseña (Sprint 3). Solo se guarda su hash."""
+    __tablename__ = "codigos_recuperacion"
+
+    id_codigo: Mapped[int] = mapped_column(Integer, primary_key=True)
+    id_cliente: Mapped[int] = mapped_column(ForeignKey("clientes.id_cliente", ondelete="CASCADE"))
+    codigo_hash: Mapped[str] = mapped_column(String(255))
+    caduca_en: Mapped[datetime] = mapped_column(DateTime)
+    intentos: Mapped[int] = mapped_column(SmallInteger, default=0)
+    usado: Mapped[bool] = mapped_column(Boolean, default=False)
+    creado_en: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())

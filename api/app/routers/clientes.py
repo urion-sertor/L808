@@ -8,21 +8,28 @@ Clientes de la app móvil · Responsable: Enrique
   PUT   /api/clientes/me/avatar     Subir foto de avatar    200 · 400 · 401
   DELETE /api/clientes/me/avatar    Quitar la foto          200 · 401
   PUT   /api/clientes/me/password   Cambiar contraseña      200 · 400 · 401
+  POST  /api/clientes/password/olvidada     Pedir código por email (Sprint 3)   200 · 400
+  POST  /api/clientes/password/restablecer  Contraseña nueva con el código      200 · 400
 """
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
-from sqlalchemy import func, select
+import secrets
+from datetime import datetime, timedelta
+
+from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, UploadFile, status
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
-from .. import config
+from .. import config, correo
 from ..database import get_db
-from ..models import Cliente, Reserva
+from ..models import Cliente, CodigoRecuperacion, Reserva
 from ..schemas.clientes import (
     ClienteOut,
+    EmailIn,
     LoginIn,
     MensajeOut,
     PasswordIn,
     PerfilUpdateIn,
     RegistroIn,
+    RestablecerIn,
     SesionOut,
 )
 from ..security import crear_token, get_cliente_actual, hashear_password, verificar_password
@@ -219,3 +226,99 @@ def cambiar_password(
     cliente.password_hash = hashear_password(datos.password_nueva)
     db.commit()
     return MensajeOut(detail="Contraseña cambiada.")
+
+
+# ---------------------------------------------------------------- recuperar la contraseña (Sprint 3)
+MSG_CODIGO_ENVIADO = "Si el email tiene cuenta, te hemos enviado un código. Revisa tu correo."
+MSG_CODIGO_MAL = "Código incorrecto o caducado."
+MSG_DEMASIADOS = "Demasiados intentos. Pide un código nuevo."
+MSG_CAMBIADA = "Contraseña cambiada. Ya puedes iniciar sesión."
+
+
+@router.post(
+    "/password/olvidada",
+    response_model=MensajeOut,
+    summary="Pedir un código para recuperar la contraseña (M-15)",
+    description="Responde siempre lo mismo, tenga cuenta el email o no, para no revelar qué emails están registrados.",
+    responses={400: {"model": MensajeOut, "description": "Email mal escrito"}},
+)
+def pedir_codigo(datos: EmailIn, tareas: BackgroundTasks, db: Session = Depends(get_db)):
+    respuesta = MensajeOut(detail=MSG_CODIGO_ENVIADO)
+
+    cliente = db.scalar(select(Cliente).where(Cliente.email == datos.email))
+    if cliente is None:
+        return respuesta
+
+    ahora = datetime.now()
+
+    # Como mucho un código cada 60 segundos (para que no se use para mandar correos sin parar)
+    ultimo = db.scalar(
+        select(CodigoRecuperacion)
+        .where(CodigoRecuperacion.id_cliente == cliente.id_cliente)
+        .order_by(CodigoRecuperacion.creado_en.desc(), CodigoRecuperacion.id_codigo.desc())
+        .limit(1)
+    )
+    if ultimo is not None and ahora - ultimo.creado_en < timedelta(seconds=config.CODIGO_ESPERA_SEG):
+        return respuesta
+
+    # Solo vale el último código: los anteriores sin usar se anulan
+    db.execute(
+        update(CodigoRecuperacion)
+        .where(CodigoRecuperacion.id_cliente == cliente.id_cliente, CodigoRecuperacion.usado.is_(False))
+        .values(usado=True)
+    )
+
+    codigo = f"{secrets.randbelow(1_000_000):06d}"          # 000000 – 999999, p. ej. "004821"
+    db.add(CodigoRecuperacion(
+        id_cliente=cliente.id_cliente,
+        codigo_hash=hashear_password(codigo),               # se guarda el hash, nunca el código
+        caduca_en=ahora + timedelta(minutes=config.CODIGO_CADUCA_MIN),
+        creado_en=ahora,
+    ))
+    db.commit()
+
+    # El correo se manda después de responder: el cliente no espera a Gmail
+    tareas.add_task(correo.enviar_codigo, cliente.email, cliente.nombre_artistico, codigo)
+    return respuesta
+
+
+@router.post(
+    "/password/restablecer",
+    response_model=MensajeOut,
+    summary="Poner una contraseña nueva con el código del email (M-16)",
+    responses={400: {"model": MensajeOut, "description": "Código incorrecto, caducado o demasiados intentos"}},
+)
+def restablecer_password(datos: RestablecerIn, db: Session = Depends(get_db)):
+    cliente = db.scalar(select(Cliente).where(Cliente.email == datos.email))
+
+    # Mismo mensaje si el email no existe, para no revelar qué emails están registrados
+    if cliente is None:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, MSG_CODIGO_MAL)
+
+    registro = db.scalar(
+        select(CodigoRecuperacion)
+        .where(
+            CodigoRecuperacion.id_cliente == cliente.id_cliente,
+            CodigoRecuperacion.usado.is_(False),
+            CodigoRecuperacion.caduca_en > datetime.now(),
+        )
+        .order_by(CodigoRecuperacion.id_codigo.desc())
+        .limit(1)
+        .with_for_update()      # dos peticiones a la vez no pueden gastar el mismo intento
+    )
+    if registro is None:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, MSG_CODIGO_MAL)
+
+    if not verificar_password(datos.codigo, registro.codigo_hash):
+        registro.intentos += 1
+        if registro.intentos >= config.CODIGO_MAX_INTENTOS:
+            registro.usado = True                            # al 5.º fallo el código deja de valer
+            db.commit()
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, MSG_DEMASIADOS)
+        db.commit()
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, MSG_CODIGO_MAL)
+
+    cliente.password_hash = hashear_password(datos.password_nueva)
+    registro.usado = True
+    db.commit()
+    return MensajeOut(detail=MSG_CAMBIADA)
