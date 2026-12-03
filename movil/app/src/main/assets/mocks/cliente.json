@@ -1,0 +1,11 @@
+{
+  "id_cliente": 1,
+  "nombre_artistico": "Dj Groma",
+  "nombre_completo": "Guillem Rodriguez",
+  "email": "djgroma@gmail.com",
+  "telefono": "670777808",
+  "avatar_color": "#12D3A0",
+  "avatar_url": null,
+  "fecha_registro": "2026-10-01T18:30:00",
+  "sesiones_hechas": 3
+}

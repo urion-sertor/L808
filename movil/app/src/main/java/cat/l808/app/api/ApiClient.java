@@ -42,7 +42,12 @@ public class ApiClient {
             return chain.proceed(peticion);
         });
 
-        // 2. Escribe en Logcat cada petición y su respuesta (filtrar por «okhttp»)
+        // 2. Mocks: si están activados, responde con los JSON de assets/mocks/ sin llamar a la API
+        if (ApiConfig.USAR_MOCKS) {
+            http.addInterceptor(new MockInterceptor());
+        }
+
+        // 3. Escribe en Logcat cada petición y su respuesta (filtrar por «okhttp»)
         HttpLoggingInterceptor log = new HttpLoggingInterceptor();
         log.setLevel(HttpLoggingInterceptor.Level.BODY);
         http.addInterceptor(log);

@@ -1,0 +1,58 @@
+[
+  {
+    "codigo_reserva": "L808-A007",
+    "servicio": {
+      "id_servicio": 3,
+      "nombre": "Grabación de tema",
+      "duracion_min": 120
+    },
+    "inicio": "2026-11-05T22:00:00",
+    "fin": "2026-11-06T00:00:00",
+    "precio": 45.0,
+    "estado": "REALIZADA",
+    "origen": "APP",
+    "creada_en": "2026-11-10T12:00:00"
+  },
+  {
+    "codigo_reserva": "L808-A005",
+    "servicio": {
+      "id_servicio": 2,
+      "nombre": "Batalla grabada",
+      "duracion_min": 60
+    },
+    "inicio": "2026-11-03T20:00:00",
+    "fin": "2026-11-03T21:00:00",
+    "precio": 25.0,
+    "estado": "REALIZADA",
+    "origen": "APP",
+    "creada_en": "2026-11-10T12:00:00"
+  },
+  {
+    "codigo_reserva": "L808-A004",
+    "servicio": {
+      "id_servicio": 1,
+      "nombre": "Freestyle exprés",
+      "duracion_min": 30
+    },
+    "inicio": "2026-11-02T19:00:00",
+    "fin": "2026-11-02T19:30:00",
+    "precio": 12.0,
+    "estado": "CANCELADA",
+    "origen": "APP",
+    "creada_en": "2026-11-10T12:00:00"
+  },
+  {
+    "codigo_reserva": "L808-A002",
+    "servicio": {
+      "id_servicio": 1,
+      "nombre": "Freestyle exprés",
+      "duracion_min": 30
+    },
+    "inicio": "2026-10-30T23:00:00",
+    "fin": "2026-10-30T23:30:00",
+    "precio": 12.0,
+    "estado": "REALIZADA",
+    "origen": "APP",
+    "creada_en": "2026-11-10T12:00:00"
+  }
+]
