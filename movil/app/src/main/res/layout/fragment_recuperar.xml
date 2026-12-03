@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- M-15 · Recuperar contraseña (pantalla nueva, con el estilo de M-01) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <ImageButton
+                android:id="@+id/boton_atras"
+                style="@style/L808.BotonAtras" />
+
+            <TextView
+                style="@style/L808.Titulo"
+                android:layout_marginTop="28dp"
+                android:text="Recupera tu contraseña" />
+
+            <TextView
+                android:id="@+id/texto_explicacion"
+                style="@style/L808.Subtitulo"
+                android:layout_marginTop="8dp"
+                android:text="Te enviaremos un código de 6 cifras a tu email." />
+
+            <TextView
+                style="@style/L808.Etiqueta"
+                android:text="Email" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/caja_email"
+                style="@style/L808.Campo">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/campo_email"
+                    style="@style/L808.Texto"
+                    android:inputType="textEmailAddress" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                android:id="@+id/texto_error"
+                style="@style/L808.Error" />
+
+            <ProgressBar
+                android:id="@+id/cargando"
+                style="@style/L808.Cargando" />
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout style="@style/L808.PieBoton">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/boton_enviar"
+            style="@style/L808.Boton"
+            android:text="Enviar código" />
+    </LinearLayout>
+</LinearLayout>
