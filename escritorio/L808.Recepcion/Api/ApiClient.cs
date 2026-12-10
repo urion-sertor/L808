@@ -91,6 +91,13 @@ public class ApiClient
     public Task<AgendaReserva> CancelarAsync(string codigo) =>
         EnviarAsync<AgendaReserva>(HttpMethod.Patch, $"/api/agenda/reservas/{Uri.EscapeDataString(codigo)}/cancelar");
 
+    /// <summary>PATCH /api/agenda/reservas/{codigo}/mover (E-02b)</summary>
+    public Task<AgendaReserva> MoverAsync(string codigo, DateTime inicio) =>
+        EnviarAsync<AgendaReserva>(
+            HttpMethod.Patch,
+            $"/api/agenda/reservas/{Uri.EscapeDataString(codigo)}/mover",
+            new { inicio = DateTime.SpecifyKind(inicio, DateTimeKind.Unspecified) });
+
     /// <summary>GET /api/reservas/disponibilidad (horas libres de E-03)</summary>
     public Task<Disponibilidad> DisponibilidadAsync(DateOnly fecha, int idServicio) =>
         EnviarAsync<Disponibilidad>(HttpMethod.Get, $"/api/reservas/disponibilidad?fecha={Fecha(fecha)}&id_servicio={idServicio}");

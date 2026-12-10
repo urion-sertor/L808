@@ -81,6 +81,8 @@ public class AgendaReserva
 public class AgendaDia
 {
     public DateOnly Fecha { get; set; }
+    public bool Cerrado { get; set; }
+    public string? Motivo { get; set; }
     public List<AgendaReserva> Reservas { get; set; } = new();
 }
 
@@ -124,6 +126,8 @@ public class Franja
 public class Disponibilidad
 {
     public DateOnly Fecha { get; set; }
+    public bool Cerrado { get; set; }
+    public string? Motivo { get; set; }
     public ServicioDisponibilidad Servicio { get; set; } = new();
     public List<Franja> Franjas { get; set; } = new();
 }

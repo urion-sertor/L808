@@ -1,12 +1,14 @@
 # Spec · App de escritorio (recepción)
 
-La app de escritorio permite al personal de recepción **ver la agenda de cada noche, apuntar reservas por teléfono o presenciales, buscar reservas, marcar sesiones como realizadas o canceladas y gestionar el catálogo de servicios**. Reproduce las 10 pantallas de escritorio del Figma y usa los endpoints de trabajadores, agenda y servicios de la API.
+La app de escritorio permite al personal de recepción **ver la agenda de cada noche, apuntar reservas por teléfono o presenciales, buscar reservas, marcar sesiones como realizadas o canceladas y gestionar el catálogo de servicios**. Reproduce las 10 pantallas de escritorio del Figma, más una nueva (E-07 Horario y festivos), y usa los endpoints de trabajadores, agenda, servicios y días cerrados de la API.
 
-**Equipo:** Enrique (base, acceso, barra lateral, servicios y sin conexión) y Oriol (agenda, nueva reserva y búsqueda).
+**Equipo:** Enrique (base, acceso, barra lateral, servicios, horario y festivos, sin conexión) y Oriol (agenda, cambiar hora, nueva reserva y búsqueda).
 
 Cuenta de prueba: `dani.recepcion` / `recepcion808`. Para que los ejemplos cuadren, reimporta `database/l808.sql` antes de probar.
 
 Cada historia lleva **criterios de aceptación** (CA). Una pantalla está terminada cuando se cumplen todos.
+
+**Para todas las pantallas que piden datos:** se ven los 4 estados de la constitución (cargando, éxito, error y vacío), usando `MostrarCargando()`, `MostrarVacio()` y `ManejarError()` de `VistaBase`.
 
 ---
 
@@ -23,7 +25,7 @@ Cada historia lleva **criterios de aceptación** (CA). Una pantalla está termin
 
 ### Barra lateral (común a E-02 … E-06b)
 - **CA1.** Logo L808, «Recepción» y el trabajador: `Dani · encargado`, con `nombre` y `rol` de `GET /api/trabajadores/me` (el rol en minúsculas: «encargado» / «recepción»).
-- **CA2.** Menú: **Agenda**, **Reservas**, **Servicios**. La sección activa se marca en verde.
+- **CA2.** Menú: **Agenda**, **Reservas**, **Servicios** y **Horario**. La sección activa se marca en verde.
 - **CA3.** **Cerrar sesión** borra el token (y el archivo de sesión) y vuelve a E-01.
 
 ---
@@ -39,9 +41,19 @@ Cada historia lleva **criterios de aceptación** (CA). Una pantalla está termin
 - **CA4.** Al hacer clic en un bloque se abre el **panel de detalle** de la derecha: estado, teléfono, servicio, hora, código, precio y «Registrada por» (o «App» si `registrada_por` es `null`).
 - **CA5.** En el panel, **Marcar como realizada** llama a `PATCH /api/agenda/reservas/{codigo}/realizada` y **Cancelar reserva** a `.../cancelar` (con confirmación). Tras un 200 se recarga la agenda; con 400 o 409 se muestra `detail`.
 - **CA6.** Las reservas realizadas se ven atenuadas; las canceladas no salen (la API no las envía).
-- **CA7.** Botón **Actualizar** para recargar: así se ve al momento una reserva hecha desde el móvil.
+- **CA7.** **Refresco automático cada 10 segundos** (un `Timer`), sin parpadeo y sin perder la reserva seleccionada en el panel. También hay un botón **Actualizar**. Así una reserva hecha desde el móvil aparece sola (prueba E2E).
 - **CA8.** Los domingos la API devuelve 400: se muestra «El estudio no abre los domingos» en lugar de la rejilla.
 - **CA9.** **Nueva reserva** abre E-03 con la fecha que se está viendo.
+- **CA10.** Si la noche está cerrada (`"cerrado": true`), en lugar de la rejilla se muestra «Estudio cerrado: Nochebuena».
+- **CA11.** Sin reservas esa noche (estado vacío): la rejilla vacía con el texto «No hay sesiones esta noche».
+
+### E-02b · Cambiar hora (nueva, sin Figma: mismo estilo que E-03)
+**Historia:** como recepción, quiero mover una reserva a otra hora cuando el cliente llama para cambiarla.
+
+- **CA1.** En el panel de detalle de una reserva **confirmada**, botón **Cambiar hora**.
+- **CA2.** Abre un diálogo con la reserva («Batalla grabada · Dj Groma · 01:00 – 02:00»), la fecha (por defecto la misma) y las horas libres de `GET /api/reservas/disponibilidad` para su servicio.
+- **CA3.** **Guardar** llama a `PATCH /api/agenda/reservas/{codigo}/mover` con el `inicio` nuevo. Con 200 se cierra y la agenda se recarga en el día nuevo con la reserva seleccionada.
+- **CA4.** Con 409 o 400 se muestra el `detail` en rojo en el diálogo y se recargan las horas libres.
 
 ### E-03 · Nueva reserva (y estudio lleno)
 **Historia:** como recepción, quiero apuntar una reserva cuando un cliente llama o viene al local.
@@ -94,6 +106,20 @@ Cada historia lleva **criterios de aceptación** (CA). Una pantalla está termin
 
 ---
 
+## Horario
+
+### E-07 · Horario y festivos (nueva, sin Figma: mismo estilo que E-05)
+**Historia:** como encargado, quiero cerrar el estudio un día concreto (festivo, vacaciones) para que nadie pueda reservar.
+
+- **CA1.** Arriba, el horario fijo: «Lunes a sábado · 19:00 – 04:00. Domingos cerrado.».
+- **CA2.** Tabla «Días cerrados» con los próximos de `GET /api/dias-cerrados`: Fecha (`Jue 24/12/2026`), Motivo, Cerrado por y un botón **Abrir** en cada fila.
+- **CA3.** Formulario **Cerrar un día**: Fecha y Motivo. **Cerrar día** llama a `POST /api/dias-cerrados`. Con 201 se añade a la tabla.
+- **CA4.** Errores: el motivo vacío se marca en rojo bajo el campo (400 con `errores`); el resto de 400 y los 409 («Esa noche hay 2 reservas confirmadas. Muévelas o cancélalas antes de cerrar el día.») salen en rojo encima del formulario.
+- **CA5.** **Abrir** pide confirmación y llama a `DELETE /api/dias-cerrados/{fecha}`.
+- **CA6.** Sin días cerrados (vacío): «No hay ningún día cerrado próximamente.».
+
+---
+
 ## Errores de conexión
 
 ### E-99 · Sin conexión
@@ -113,3 +139,5 @@ Cada historia lleva **criterios de aceptación** (CA). Una pantalla está termin
 | 4 | Formulario con errores | E-06 con nombre vacío y precio -5 |
 | 5 | Lista vacía | E-04b buscando «Pedro Soler» |
 | 6 | Error de conexión | Apagar la API → E-99 → encenderla → Reintentar |
+| 7 | Reasignar una franja | E-02b: mover la reserva de Dj Groma a otra hora; en el móvil sale la hora nueva |
+| 8 | Día cerrado | E-07: cerrar un día libre; en el móvil ese día sale cerrado |

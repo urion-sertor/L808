@@ -1,0 +1,5 @@
+// Archivo de Gradle del proyecto entero: solo dice qué versión del plugin de Android se usa.
+// Lo importante (dependencias, versión mínima de Android...) está en app/build.gradle.
+plugins {
+    id 'com.android.application' version '9.4.1' apply false
+}

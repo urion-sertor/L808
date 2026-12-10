@@ -8,6 +8,8 @@ Cuenta de prueba: `djgroma@gmail.com` / `cabina808`. Para que los ejemplos cuadr
 
 Cada historia lleva **criterios de aceptación** (CA). Una pantalla está terminada cuando se cumplen todos.
 
+**Para todas las pantallas que piden datos:** se ven los 4 estados de la constitución (cargando, éxito, error y vacío). Cada pantalla tiene su `ViewModel`, que publica un `EstadoUi`; el Fragment solo lo pinta.
+
 ---
 
 ## Acceso
@@ -59,6 +61,8 @@ Cada historia lleva **criterios de aceptación** (CA). Una pantalla está termin
 - **CA3.** Al elegir un día se llama a `GET /api/reservas/disponibilidad?fecha=AAAA-MM-DD&id_servicio=N` y se pintan las franjas: las libres se pueden tocar y las ocupadas salen **tachadas y desactivadas**.
 - **CA4.** Al tocar una franja libre aparece «Tu sesión · Vie 13 · 01:00 – 02:00» y se activa **Confirmar reserva**.
 - **CA5.** **Confirmar reserva** llama a `POST /api/reservas` con `id_servicio` e `inicio`. Con 201, se abre M-07 con la reserva devuelta.
+- **CA6.** Si ese día el estudio está cerrado (`"cerrado": true` en la disponibilidad), en lugar de las franjas se muestra «El estudio está cerrado ese día: Nochebuena.».
+- **CA7.** Mientras se cargan las franjas se ve un indicador de carga; si no queda ninguna libre, «No quedan horas libres este día. Prueba otro.».
 
 ### M-06 · Franja ocupada (estudio lleno)
 **Historia:** como artista, si otra persona reserva mi franja justo antes que yo, quiero saberlo y elegir otra.
@@ -82,6 +86,7 @@ Cada historia lleva **criterios de aceptación** (CA). Una pantalla está termin
 - **CA2.** Próximas sale de `GET /api/reservas/mias?tipo=proximas`. Cada tarjeta lleva el día y mes (`13 NOV`), servicio, `Viernes · 01:00 – 02:00` y el estado.
 - **CA3.** Si la lista está vacía, se muestra M-08.2: «Aún no has soltado ninguna barra» con el botón **Reservar mi primera sesión**, que lleva a Inicio.
 - **CA4.** Tocar una sesión abre M-10.
+- **CA5.** La lista se recarga al volver a la pestaña y al deslizar hacia abajo (`SwipeRefreshLayout`): si recepción ha cambiado la hora o cancelado, se ve el estado nuevo.
 
 ### M-09 · Historial vacío y M-09.2 · Historial con ejemplos
 - **CA1.** Sale de `GET /api/reservas/mias?tipo=historial`, de la más reciente a la más antigua.
@@ -147,7 +152,7 @@ No están en el Figma: se diseñan con el mismo estilo que M-01 y M-13. Sus crit
 
 | # | Situación | Cómo se demuestra |
 |---|---|---|
-| 1 | Una reserva del móvil aparece en recepción | Reservar en M-05 → recargar la agenda del escritorio (E-02) |
+| 1 | Una reserva del móvil aparece en recepción | Reservar en M-05 → aparece sola en la agenda del escritorio (E-02) en menos de 10 s |
 | 2 | Una reserva telefónica bloquea un hueco del móvil | Crear en E-03 → la franja sale tachada en M-05 |
 | 3 | Intento de reservar una franja ocupada | M-06 con el 409 «Estudio lleno» |
 | 4 | Formulario con errores | M-02 con email mal y contraseña corta |
