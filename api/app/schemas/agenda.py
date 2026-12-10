@@ -2,13 +2,32 @@
 from datetime import date, datetime
 from typing import Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 # ---------------------------------------------------------------- entrada
 class LoginTrabajadorIn(BaseModel):
     usuario: str = Field(min_length=1, examples=["dani.recepcion"])
     password: str = Field(min_length=1, examples=["recepcion808"])
+
+
+class MoverIn(BaseModel):
+    """Nueva hora de inicio de una reserva (E-02b · Cambiar hora)."""
+    inicio: datetime = Field(examples=["2026-12-05T23:00:00"])
+
+
+class DiaCerradoIn(BaseModel):
+    """Cerrar una noche (E-07 · Horario y festivos)."""
+    fecha: date = Field(examples=["2027-01-06"])
+    motivo: str = Field(max_length=100, examples=["Reyes"])
+
+    @field_validator("motivo")
+    @classmethod
+    def motivo_obligatorio(cls, v: str) -> str:
+        v = " ".join(v.split())
+        if not v:
+            raise ValueError("El motivo es obligatorio")
+        return v
 
 
 class ReservaEscritorioCreateIn(BaseModel):
@@ -75,7 +94,15 @@ class AgendaReservaOut(BaseModel):
 
 class AgendaDiaOut(BaseModel):
     fecha: date
+    cerrado: bool = False                 # Sprint 3: noche cerrada (festivo)
+    motivo: Optional[str] = None
     reservas: list[AgendaReservaOut]
+
+
+class DiaCerradoOut(BaseModel):
+    fecha: date
+    motivo: str
+    cerrado_por: TrabajadorResumenOut
 
 
 class ClienteBusquedaItemOut(BaseModel):

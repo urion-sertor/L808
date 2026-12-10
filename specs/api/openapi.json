@@ -640,6 +640,94 @@
         }
       }
     },
+    "/api/agenda/reservas/{codigo}/mover": {
+      "patch": {
+        "tags": [
+          "Escritorio (trabajadores)"
+        ],
+        "summary": "Cambiar la hora de una reserva confirmada (pantalla E-02b)",
+        "description": "Sprint 3. Mantiene servicio, cliente, origen y precio. Mismas reglas que al crear una reserva.",
+        "operationId": "mover_reserva_api_agenda_reservas__codigo__mover_patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Codigo"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoverIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgendaReservaOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No confirmada, fuera de horario, pasada o día cerrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MensajeOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Reserva no encontrada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MensajeOut"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "La hora nueva está ocupada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MensajeOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/clientes/registro": {
       "post": {
         "tags": [
@@ -1090,6 +1178,192 @@
           },
           "400": {
             "description": "Código incorrecto, caducado o demasiados intentos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MensajeOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dias-cerrados": {
+      "get": {
+        "tags": [
+          "Escritorio (trabajadores)"
+        ],
+        "summary": "Próximos días cerrados (pantalla E-07)",
+        "operationId": "listar_dias_cerrados_api_dias_cerrados_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "desde",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Desde esta fecha (por defecto, hoy)",
+              "examples": [
+                "2026-12-01"
+              ],
+              "title": "Desde"
+            },
+            "description": "Desde esta fecha (por defecto, hoy)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DiaCerradoOut"
+                  },
+                  "title": "Response Listar Dias Cerrados Api Dias Cerrados Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Escritorio (trabajadores)"
+        ],
+        "summary": "Cerrar una noche (pantalla E-07)",
+        "operationId": "cerrar_dia_api_dias_cerrados_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiaCerradoIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiaCerradoOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Motivo vacío, fecha pasada o domingo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MensajeOut"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ya estaba cerrado o hay reservas confirmadas esa noche",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MensajeOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dias-cerrados/{fecha}": {
+      "delete": {
+        "tags": [
+          "Escritorio (trabajadores)"
+        ],
+        "summary": "Volver a abrir una noche cerrada (pantalla E-07)",
+        "operationId": "abrir_dia_api_dias_cerrados__fecha__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "fecha",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Fecha"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MensajeOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ese día no estaba cerrado",
             "content": {
               "application/json": {
                 "schema": {
@@ -1914,6 +2188,22 @@
             "format": "date",
             "title": "Fecha"
           },
+          "cerrado": {
+            "type": "boolean",
+            "title": "Cerrado",
+            "default": false
+          },
+          "motivo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo"
+          },
           "reservas": {
             "items": {
               "$ref": "#/components/schemas/AgendaReservaOut"
@@ -2151,6 +2441,56 @@
         ],
         "title": "ClienteOut"
       },
+      "DiaCerradoIn": {
+        "properties": {
+          "fecha": {
+            "type": "string",
+            "format": "date",
+            "title": "Fecha",
+            "examples": [
+              "2027-01-06"
+            ]
+          },
+          "motivo": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Motivo",
+            "examples": [
+              "Reyes"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "fecha",
+          "motivo"
+        ],
+        "title": "DiaCerradoIn",
+        "description": "Cerrar una noche (E-07 · Horario y festivos)."
+      },
+      "DiaCerradoOut": {
+        "properties": {
+          "fecha": {
+            "type": "string",
+            "format": "date",
+            "title": "Fecha"
+          },
+          "motivo": {
+            "type": "string",
+            "title": "Motivo"
+          },
+          "cerrado_por": {
+            "$ref": "#/components/schemas/TrabajadorResumenOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fecha",
+          "motivo",
+          "cerrado_por"
+        ],
+        "title": "DiaCerradoOut"
+      },
       "DisponibilidadOut": {
         "properties": {
           "fecha": {
@@ -2160,6 +2500,22 @@
           },
           "servicio": {
             "$ref": "#/components/schemas/ServicioDisponibilidadOut"
+          },
+          "cerrado": {
+            "type": "boolean",
+            "title": "Cerrado",
+            "default": false
+          },
+          "motivo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo"
           },
           "franjas": {
             "items": {
@@ -2297,6 +2653,24 @@
           "detail"
         ],
         "title": "MensajeOut"
+      },
+      "MoverIn": {
+        "properties": {
+          "inicio": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Inicio",
+            "examples": [
+              "2026-12-05T23:00:00"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "inicio"
+        ],
+        "title": "MoverIn",
+        "description": "Nueva hora de inicio de una reserva (E-02b · Cambiar hora)."
       },
       "PasswordIn": {
         "properties": {

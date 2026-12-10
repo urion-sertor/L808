@@ -23,7 +23,7 @@ PATCH /api/agenda/reservas/{codigo}/mover          (token de trabajador)
 | 200 | Movida | La reserva con la hora nueva (mismo formato que la agenda) |
 | 400 | No está confirmada | «Solo se pueden mover reservas confirmadas.» |
 | 400 | Fuera de horario, en el pasado o día cerrado | Los mensajes de siempre de `reglas.py` / «Ese día el estudio está cerrado: {motivo}.» |
-| 404 | No existe | «No existe ninguna reserva con ese código.» |
+| 404 | No existe | «Reserva no encontrada.» |
 | 409 | Ocupado | «Estudio lleno. A las 23:00 la cabina ya está reservada por Iván M. Elige otra hora.» |
 
 ## 2. Días cerrados
@@ -52,7 +52,7 @@ CREATE TABLE dias_cerrados (
 | `POST /api/dias-cerrados` `{ "fecha", "motivo" }` | Trabajador | Cierra un día → 201 |
 | `DELETE /api/dias-cerrados/{fecha}` | Trabajador | Vuelve a abrir el día → 200 «Día abierto de nuevo.» |
 
-Respuesta de cada día: `{ "fecha": "2026-12-24", "motivo": "Nochebuena", "cerrado_por": { "id_trabajador": 1, "nombre": "Dani Recepción" } }`.
+Respuesta de cada día: `{ "fecha": "2026-12-24", "motivo": "Nochebuena", "cerrado_por": { "id_trabajador": 1, "nombre": "Dani García" } }`.
 
 | Error | Cuándo | `detail` / campo |
 |---|---|---|
@@ -82,7 +82,7 @@ Respuesta de cada día: `{ "fecha": "2026-12-24", "motivo": "Nochebuena", "cerra
 | `api/app/schemas/reservas.py` | `cerrado` y `motivo` en la disponibilidad |
 | `api/app/routers/agenda.py` | `PATCH …/mover` |
 | `api/app/routers/dias_cerrados.py` (nuevo) | Los 3 endpoints de días cerrados |
-| `postman/` | Carpeta «5 Mover y días cerrados (Enrique)» |
+| `postman/` | Carpeta «5 Mover y días cerrados (Enrique)»: 20 peticiones |
 
 ## 4. Pantallas
 
@@ -91,6 +91,9 @@ Respuesta de cada día: `{ "fecha": "2026-12-24", "motivo": "Nochebuena", "cerra
 - **M-05 en un día cerrado (Adrián):** en lugar de las franjas, «El estudio está cerrado ese día: Nochebuena.». Ver `movil/spec.md`.
 
 ## 5. Pruebas (Postman)
+
+Están en la carpeta «5 Mover y días cerrados (Enrique)». Crean sus propias reservas el viernes 12/03/2027 para no depender de fechas que se quedan en el pasado.
+
 
 1. Mover A036 a una hora libre → 200 con la hora nueva.
 2. Mover a una hora ocupada → 409 con el nombre del cliente.
