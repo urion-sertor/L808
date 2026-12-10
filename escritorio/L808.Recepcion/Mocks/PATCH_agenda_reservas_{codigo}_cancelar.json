@@ -1,0 +1,22 @@
+{
+  "codigo_reserva": "L808-A040",
+  "inicio": "2027-03-12T23:00:00",
+  "fin": "2027-03-13T00:00:00",
+  "estado": "CANCELADA",
+  "origen": "TELEFONO",
+  "precio": 25.0,
+  "servicio": {
+    "id_servicio": 2,
+    "nombre": "Batalla grabada",
+    "duracion_min": 60
+  },
+  "cliente": {
+    "id_cliente": 1,
+    "nombre_artistico": "Dj Groma",
+    "telefono": "670777808"
+  },
+  "registrada_por": {
+    "id_trabajador": 1,
+    "nombre": "Dani García"
+  }
+}

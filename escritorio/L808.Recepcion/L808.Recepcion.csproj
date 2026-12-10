@@ -13,4 +13,9 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- Respuestas de ejemplo para ApiConfig.UsarMocks (se copian junto al .exe) -->
+    <None Include="Mocks\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

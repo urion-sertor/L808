@@ -10,4 +10,11 @@ public static class ApiConfig
 
     /// <summary>Segundos que se espera una respuesta antes de dar la API por caída (pantalla E-99).</summary>
     public const int TimeoutSegundos = 10;
+
+    /// <summary>
+    /// true = la app no llama a la API y responde con los JSON de la carpeta Mocks/
+    /// (sacados de specs/api/openapi.json y de Swagger). Sirve para hacer o enseñar pantallas
+    /// sin la API encendida. Para la demo y la entrega, siempre false.
+    /// </summary>
+    public static readonly bool UsarMocks = false;
 }

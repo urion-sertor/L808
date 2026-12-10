@@ -1,0 +1,103 @@
+[
+  {
+    "codigo_reserva": "L808-A038",
+    "inicio": "2026-12-04T23:00:00",
+    "fin": "2026-12-05T04:00:00",
+    "estado": "CONFIRMADA",
+    "origen": "PRESENCIAL",
+    "precio": 150.0,
+    "servicio": {
+      "id_servicio": 4,
+      "nombre": "Sesión para fts",
+      "duracion_min": 300
+    },
+    "cliente": {
+      "id_cliente": 2,
+      "nombre_artistico": "MC Kroma",
+      "telefono": "600808808"
+    },
+    "registrada_por": {
+      "id_trabajador": 2,
+      "nombre": "Laia Serra"
+    }
+  },
+  {
+    "codigo_reserva": "L808-A035",
+    "inicio": "2026-11-21T21:00:00",
+    "fin": "2026-11-21T21:30:00",
+    "estado": "CONFIRMADA",
+    "origen": "APP",
+    "precio": 12.0,
+    "servicio": {
+      "id_servicio": 1,
+      "nombre": "Freestyle exprés",
+      "duracion_min": 30
+    },
+    "cliente": {
+      "id_cliente": 2,
+      "nombre_artistico": "MC Kroma",
+      "telefono": "600808808"
+    },
+    "registrada_por": null
+  },
+  {
+    "codigo_reserva": "L808-A006",
+    "inicio": "2026-11-05T19:00:00",
+    "fin": "2026-11-05T21:00:00",
+    "estado": "REALIZADA",
+    "origen": "TELEFONO",
+    "precio": 45.0,
+    "servicio": {
+      "id_servicio": 3,
+      "nombre": "Grabación de tema",
+      "duracion_min": 120
+    },
+    "cliente": {
+      "id_cliente": 2,
+      "nombre_artistico": "MC Kroma",
+      "telefono": "600808808"
+    },
+    "registrada_por": {
+      "id_trabajador": 2,
+      "nombre": "Laia Serra"
+    }
+  },
+  {
+    "codigo_reserva": "L808-A003",
+    "inicio": "2026-11-03T19:00:00",
+    "fin": "2026-11-03T20:00:00",
+    "estado": "REALIZADA",
+    "origen": "APP",
+    "precio": 25.0,
+    "servicio": {
+      "id_servicio": 2,
+      "nombre": "Batalla grabada",
+      "duracion_min": 60
+    },
+    "cliente": {
+      "id_cliente": 2,
+      "nombre_artistico": "MC Kroma",
+      "telefono": "600808808"
+    },
+    "registrada_por": null
+  },
+  {
+    "codigo_reserva": "L808-A001",
+    "inicio": "2026-11-02T20:00:00",
+    "fin": "2026-11-02T20:30:00",
+    "estado": "CANCELADA",
+    "origen": "APP",
+    "precio": 12.0,
+    "servicio": {
+      "id_servicio": 1,
+      "nombre": "Freestyle exprés",
+      "duracion_min": 30
+    },
+    "cliente": {
+      "id_cliente": 2,
+      "nombre_artistico": "MC Kroma",
+      "telefono": "600808808"
+    },
+    "registrada_por": null
+  }
+]

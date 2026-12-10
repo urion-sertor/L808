@@ -1,0 +1,18 @@
+[
+  {
+    "fecha": "2026-12-24",
+    "motivo": "Nochebuena",
+    "cerrado_por": {
+      "id_trabajador": 1,
+      "nombre": "Dani García"
+    }
+  },
+  {
+    "fecha": "2026-12-31",
+    "motivo": "Nochevieja",
+    "cerrado_por": {
+      "id_trabajador": 1,
+      "nombre": "Dani García"
+    }
+  }
+]

@@ -6,7 +6,7 @@ using L808.Recepcion.Vistas;
 namespace L808.Recepcion;
 
 /// <summary>Las secciones del menú de la barra lateral.</summary>
-public enum Seccion { Agenda, Reservas, Servicios }
+public enum Seccion { Agenda, Reservas, Servicios, Horario }
 
 /// <summary>
 /// Ventana principal (Enrique · T-E01 y T-E03): barra lateral a la izquierda y,
@@ -51,6 +51,7 @@ public class FormPrincipal : Form
         Seccion.Agenda => new AgendaView(),
         Seccion.Reservas => new BuscarReservasView(),
         Seccion.Servicios => new ServiciosView(),
+        Seccion.Horario => new HorarioView(),
         _ => throw new ArgumentOutOfRangeException(nameof(seccion)),
     };
 
@@ -164,6 +165,7 @@ public class FormPrincipal : Form
                      (Seccion.Agenda, "Agenda"),
                      (Seccion.Reservas, "Reservas"),
                      (Seccion.Servicios, "Servicios"),
+                     (Seccion.Horario, "Horario"),
                  })
         {
             var b = BotonMenu(texto);

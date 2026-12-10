@@ -131,3 +131,18 @@ public class Disponibilidad
     public ServicioDisponibilidad Servicio { get; set; } = new();
     public List<Franja> Franjas { get; set; } = new();
 }
+
+// ------------------------------------------------------------------ días cerrados (E-07)
+
+public class DiaCerrado
+{
+    public DateOnly Fecha { get; set; }
+    public string Motivo { get; set; } = "";
+    public TrabajadorResumen CerradoPor { get; set; } = new();
+}
+
+/// <summary>Respuesta con solo un mensaje: {"detail": "..."}</summary>
+public class Mensaje
+{
+    public string Detail { get; set; } = "";
+}

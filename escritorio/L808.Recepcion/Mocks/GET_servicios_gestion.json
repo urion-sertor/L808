@@ -1,0 +1,42 @@
+[
+  {
+    "id_servicio": 1,
+    "nombre": "Freestyle exprés",
+    "descripcion": "Eliges beat y grabas",
+    "duracion_min": 30,
+    "precio": 12.0,
+    "activo_app": true
+  },
+  {
+    "id_servicio": 2,
+    "nombre": "Batalla grabada",
+    "descripcion": "Dos MCs, vídeo y audio",
+    "duracion_min": 60,
+    "precio": 25.0,
+    "activo_app": true
+  },
+  {
+    "id_servicio": 3,
+    "nombre": "Grabación de tema",
+    "descripcion": "Con mezcla básica",
+    "duracion_min": 120,
+    "precio": 45.0,
+    "activo_app": true
+  },
+  {
+    "id_servicio": 4,
+    "nombre": "Sesión para fts",
+    "descripcion": "De 3 a 5 personas por turnos",
+    "duracion_min": 300,
+    "precio": 150.0,
+    "activo_app": true
+  },
+  {
+    "id_servicio": 5,
+    "nombre": "Grabación de videoclip",
+    "descripcion": "Vídeo dentro de la cabina",
+    "duracion_min": 120,
+    "precio": 200.0,
+    "activo_app": false
+  }
+]

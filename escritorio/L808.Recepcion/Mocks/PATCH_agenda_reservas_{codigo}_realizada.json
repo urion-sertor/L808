@@ -1,0 +1,19 @@
+{
+  "codigo_reserva": "L808-A037",
+  "inicio": "2026-12-04T22:00:00",
+  "fin": "2026-12-04T23:00:00",
+  "estado": "REALIZADA",
+  "origen": "APP",
+  "precio": 25.0,
+  "servicio": {
+    "id_servicio": 2,
+    "nombre": "Batalla grabada",
+    "duracion_min": 60
+  },
+  "cliente": {
+    "id_cliente": 1,
+    "nombre_artistico": "Dj Groma",
+    "telefono": "670777808"
+  },
+  "registrada_por": null
+}
