@@ -111,9 +111,11 @@ T-A01 se hace **pronto** (días 2–4), para que Pol pueda conectar M-15/M-16. T
 | T-E09 | ✅ Hecha |
 | T-A01 | ✅ Hecha |
 | T-A02 | ✅ Hecha |
-| T-E10, T-E11, T-E12 | ⬜ Pendiente |
+| T-E10, T-E11, T-E12 | ✅ Hecha |
+| T-X03 (README general) | ✅ Hecha |
+| T-X07 (.exe) | 🟨 Script listo (`escritorio/publicar.ps1`); se genera al final |
 | T-A03 | ⬜ Pendiente |
-| T-A04, T-A05, T-A06 | ⬜ Pendiente |
+| T-A04, T-A05, T-A06 | ✅ Hecha |
 | T-M01 | ✅ Hecha |
 | T-M02 | ✅ Hecha |
 | T-M03 | ✅ Hecha |

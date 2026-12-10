@@ -68,6 +68,12 @@ def ver_disponibilidad(
         )
 
     franjas = reglas.franjas_del_dia(db, fecha, servicio.duracion_min)
+
+    # Sprint 3: si esa noche está cerrada, no se ofrece ninguna hora
+    cerrado = reglas.dia_cerrado(db, fecha)
+    if cerrado is not None:
+        return DisponibilidadOut(fecha=fecha, servicio=servicio, cerrado=True, motivo=cerrado.motivo, franjas=[])
+
     return DisponibilidadOut(fecha=fecha, servicio=servicio, franjas=franjas)
 
 

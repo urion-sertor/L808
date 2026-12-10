@@ -9,6 +9,7 @@ Agenda y trabajadores del escritorio · Responsable: Oriol
   POST  /api/agenda/reservas                        Crear reserva de escritorio      201 · 400 · 401 · 404 · 409
   PATCH /api/agenda/reservas/{codigo}/realizada     Marcar reserva realizada         200 · 400 · 401 · 404 · 409
   PATCH /api/agenda/reservas/{codigo}/cancelar      Cancelar reserva                 200 · 401 · 404 · 409
+  PATCH /api/agenda/reservas/{codigo}/mover         Cambiar la hora (Sprint 3)       200 · 400 · 401 · 404 · 409
 """
 from datetime import date, datetime
 from typing import Optional
@@ -27,6 +28,7 @@ from ..schemas.agenda import (
     ClienteBusquedaItemOut,
     LoginTrabajadorIn,
     MensajeOut,
+    MoverIn,
     ReservaEscritorioCreateIn,
     ServicioAgendaOut,
     SesionTrabajadorOut,
@@ -147,9 +149,12 @@ def ver_agenda(
         .order_by(Reserva.inicio.asc())
     )
     reservas = db.scalars(consulta).all()
+    cerrado = reglas.dia_cerrado(db, fecha)   # Sprint 3: festivo
 
     return AgendaDiaOut(
         fecha=fecha,
+        cerrado=cerrado is not None,
+        motivo=cerrado.motivo if cerrado else None,
         reservas=[_a_salida_reserva(r) for r in reservas],
     )
 
@@ -377,4 +382,26 @@ def cancelar_reserva_escritorio(
     reserva.estado = "CANCELADA"
     db.commit()
     db.refresh(reserva)
+    return _a_salida_reserva(reserva)
+
+
+@router.patch(
+    "/agenda/reservas/{codigo}/mover",
+    response_model=AgendaReservaOut,
+    summary="Cambiar la hora de una reserva confirmada (pantalla E-02b)",
+    description="Sprint 3. Mantiene servicio, cliente, origen y precio. Mismas reglas que al crear una reserva.",
+    responses={
+        400: {"model": MensajeOut, "description": "No confirmada, fuera de horario, pasada o día cerrado"},
+        404: {"model": MensajeOut, "description": "Reserva no encontrada"},
+        409: {"model": MensajeOut, "description": "La hora nueva está ocupada"},
+    },
+)
+def mover_reserva(
+    codigo: str,
+    datos: MoverIn,
+    trabajador: Trabajador = Depends(get_trabajador_actual),
+    db: Session = Depends(get_db),
+):
+    reserva = _buscar_reserva_por_codigo(db, codigo)
+    reserva = reglas.mover_reserva(db, reserva, datos.inicio)
     return _a_salida_reserva(reserva)

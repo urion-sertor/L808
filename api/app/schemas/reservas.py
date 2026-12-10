@@ -1,6 +1,8 @@
 """Formatos JSON de entrada y salida de los endpoints de reservas del móvil (Adrián)."""
 from datetime import date, datetime
 
+from typing import Optional
+
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -37,6 +39,8 @@ class FranjaOut(BaseModel):
 class DisponibilidadOut(BaseModel):
     fecha: date
     servicio: ServicioDisponibilidadOut
+    cerrado: bool = False                 # Sprint 3: noche cerrada → sin franjas
+    motivo: Optional[str] = None
     franjas: list[FranjaOut]
 
 

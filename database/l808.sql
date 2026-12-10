@@ -1,7 +1,7 @@
 -- =====================================================================
 --  L808 · Sistema de reservas del estudio de freestyle
 --  Projecte guiat 2º DAM · Sprint 2 · Base de datos
---  (Sprint 3: tabla codigos_recuperacion para recuperar la contraseña)
+--  (Sprint 3: tablas codigos_recuperacion y dias_cerrados)
 --
 --  Motor: MySQL 8 / MariaDB 10.11 (XAMPP)
 --  Uso:   phpMyAdmin → Importar este archivo, o desde consola:
@@ -147,6 +147,22 @@ CREATE TABLE codigos_recuperacion (
 
 CREATE INDEX idx_codigos_cliente ON codigos_recuperacion (id_cliente, creado_en);
 
+-- ---------------------------------------------------------------------
+--  dias_cerrados: noches en las que el estudio no abre (festivos,
+--  vacaciones...). Sprint 3. La fecha es la noche: cerrar el 24 cierra
+--  de 19:00 del 24 a 04:00 del 25. El horario semanal sigue fijo.
+-- ---------------------------------------------------------------------
+CREATE TABLE dias_cerrados (
+    fecha          DATE          NOT NULL,
+    motivo         VARCHAR(100)  NOT NULL,
+    id_trabajador  INT UNSIGNED  NOT NULL,
+    creado_en      TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT pk_dias_cerrados PRIMARY KEY (fecha),
+    CONSTRAINT fk_dias_cerrados_trabajador FOREIGN KEY (id_trabajador)
+        REFERENCES trabajadores (id_trabajador) ON UPDATE RESTRICT ON DELETE RESTRICT
+) ENGINE = InnoDB;
+
 
 -- =====================================================================
 --  2. TRIGGERS · ANTI-SOLAPES
@@ -255,6 +271,11 @@ INSERT INTO reservas (codigo_reserva, id_cliente, id_servicio, id_trabajador_reg
 ('L808-A037', 1, 2, NULL, '2026-12-04 22:00:00', '2026-12-04 23:00:00',  25.00, 'APP',        'CONFIRMADA'),
 ('L808-A038', 2, 4, 2,    '2026-12-04 23:00:00', '2026-12-05 04:00:00', 150.00, 'PRESENCIAL', 'CONFIRMADA'),
 ('L808-A039', 3, 3, 1,    '2026-12-05 20:00:00', '2026-12-05 22:00:00',  45.00, 'TELEFONO',   'CONFIRMADA');
+
+--  Días cerrados de ejemplo (pantalla E-07 Horario y festivos)
+INSERT INTO dias_cerrados (fecha, motivo, id_trabajador) VALUES
+('2026-12-24', 'Nochebuena', 1),
+('2026-12-31', 'Nochevieja', 1);
 
 
 -- =====================================================================

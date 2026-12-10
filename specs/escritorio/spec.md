@@ -68,6 +68,7 @@ Cada historia lleva **criterios de aceptación** (CA). Una pantalla está termin
 - **CA8.** Con **404** («Ese cliente no tiene cuenta. Pídele que se registre en la app.») el mensaje sale bajo el campo Cliente.
 - **CA9.** Con **409** se muestra el `detail` destacado en rojo («Estudio lleno. A las 01:00 la cabina ya está reservada por Dj Groma. Elige otra hora.») y se recargan las horas libres.
 - **CA10.** **Cancelar** cierra sin guardar.
+- **CA11.** Si se escribe en Cliente sin elegir un resultado de la lista: con solo dígitos (9, sin contar espacios) se envía como `telefono` (y un 404 sale bajo Cliente); con otro texto no se llama a la API y sale bajo Cliente «Elige un cliente de la lista o escribe su teléfono.». Si se edita el texto después de elegir un cliente, se olvida el cliente elegido.
 
 ---
 

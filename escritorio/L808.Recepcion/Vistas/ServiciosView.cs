@@ -57,6 +57,9 @@ public class ServiciosView : VistaBase
     {
         lblMensaje.Text = "";
         btnNuevo.Enabled = false;
+        tabla.Controls.Clear();
+        ContenedorEstado = tabla;
+        MostrarCargando();          // estado: cargando
         try
         {
             var servicios = await ApiClient.Instancia.ServiciosGestionAsync();   // CA1
@@ -74,7 +77,7 @@ public class ServiciosView : VistaBase
     private void Pintar(List<Servicio> servicios)
     {
         tabla.SuspendLayout();
-        tabla.Controls.Clear();
+        tabla.Controls.Clear();   // (también quita el "Cargando…": VistaBase lo vuelve a añadir si hace falta)
 
         // Cabecera
         var cabecera = new Panel { Location = new Point(0, 0), Size = new Size(940, 44), BackColor = Tema.Fondo };
@@ -92,10 +95,12 @@ public class ServiciosView : VistaBase
             y += AltoFila;
         }
 
-        if (servicios.Count == 0)
-            AñadirTexto(tabla, "Todavía no hay servicios. Crea el primero con «Nuevo servicio».", ColServicio, 64, Tema.Texto(10.5f), Tema.Gris);
-
         tabla.ResumeLayout();
+
+        if (servicios.Count == 0)
+            MostrarVacio("Todavía no hay servicios. Crea el primero con «Nuevo servicio».");   // estado: vacío
+        else
+            OcultarEstado();                                                                   // estado: éxito
     }
 
     private Panel CrearFila(Servicio servicio, int y)

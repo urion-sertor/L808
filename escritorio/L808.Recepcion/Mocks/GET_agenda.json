@@ -1,0 +1,70 @@
+{
+  "fecha": "2026-11-13",
+  "cerrado": false,
+  "motivo": null,
+  "reservas": [
+    {
+      "codigo_reserva": "L808-A033",
+      "inicio": "2026-11-13T21:00:00",
+      "fin": "2026-11-13T22:00:00",
+      "estado": "CONFIRMADA",
+      "origen": "PRESENCIAL",
+      "precio": 25.0,
+      "servicio": {
+        "id_servicio": 2,
+        "nombre": "Batalla grabada",
+        "duracion_min": 60
+      },
+      "cliente": {
+        "id_cliente": 3,
+        "nombre_artistico": "Iván M.",
+        "telefono": "622333444"
+      },
+      "registrada_por": {
+        "id_trabajador": 1,
+        "nombre": "Dani García"
+      }
+    },
+    {
+      "codigo_reserva": "L808-A036",
+      "inicio": "2026-11-14T00:00:00",
+      "fin": "2026-11-14T01:00:00",
+      "estado": "CONFIRMADA",
+      "origen": "TELEFONO",
+      "precio": 25.0,
+      "servicio": {
+        "id_servicio": 2,
+        "nombre": "Batalla grabada",
+        "duracion_min": 60
+      },
+      "cliente": {
+        "id_cliente": 4,
+        "nombre_artistico": "Marta Ruiz",
+        "telefono": "600222999"
+      },
+      "registrada_por": {
+        "id_trabajador": 1,
+        "nombre": "Dani García"
+      }
+    },
+    {
+      "codigo_reserva": "L808-A034",
+      "inicio": "2026-11-14T01:00:00",
+      "fin": "2026-11-14T02:00:00",
+      "estado": "CONFIRMADA",
+      "origen": "APP",
+      "precio": 25.0,
+      "servicio": {
+        "id_servicio": 2,
+        "nombre": "Batalla grabada",
+        "duracion_min": 60
+      },
+      "cliente": {
+        "id_cliente": 1,
+        "nombre_artistico": "Dj Groma",
+        "telefono": "670777808"
+      },
+      "registrada_por": null
+    }
+  ]
+}

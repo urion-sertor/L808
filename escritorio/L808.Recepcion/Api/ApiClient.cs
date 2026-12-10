@@ -124,11 +124,28 @@ public class ApiClient
     public Task<Servicio> VisibilidadAsync(int id, bool activo) =>
         EnviarAsync<Servicio>(HttpMethod.Patch, $"/api/servicios/{id}/visibilidad", new { activo_app = activo });
 
+    // ================================================================ días cerrados (Enrique · E-07)
+
+    /// <summary>GET /api/dias-cerrados?desde=: próximos días cerrados</summary>
+    public Task<List<DiaCerrado>> DiasCerradosAsync(DateOnly? desde = null) =>
+        EnviarAsync<List<DiaCerrado>>(HttpMethod.Get,
+            "/api/dias-cerrados" + (desde is null ? "" : "?desde=" + Fecha(desde.Value)));
+
+    /// <summary>POST /api/dias-cerrados: cerrar una noche</summary>
+    public Task<DiaCerrado> CerrarDiaAsync(DateOnly fecha, string motivo) =>
+        EnviarAsync<DiaCerrado>(HttpMethod.Post, "/api/dias-cerrados", new { fecha = Fecha(fecha), motivo });
+
+    /// <summary>DELETE /api/dias-cerrados/{fecha}: volver a abrirla</summary>
+    public Task<Mensaje> AbrirDiaAsync(DateOnly fecha) =>
+        EnviarAsync<Mensaje>(HttpMethod.Delete, "/api/dias-cerrados/" + Fecha(fecha));
+
     // ================================================================ sistema
 
     /// <summary>GET /api/salud: true si la API y la base de datos responden (botón Reintentar de E-99).</summary>
     public async Task<bool> SaludAsync()
     {
+        if (ApiConfig.UsarMocks) return true;   // en modo mocks no hay API que comprobar
+
         try
         {
             using var respuesta = await _http.GetAsync("/api/salud");
@@ -145,6 +162,10 @@ public class ApiClient
     /// <summary>Envía la petición, comprueba la respuesta y convierte el JSON en el tipo T.</summary>
     private async Task<T> EnviarAsync<T>(HttpMethod metodo, string url, object? cuerpo = null)
     {
+        // Modo mocks (SDD): respuestas de ejemplo sacadas del esquema, sin llamar a la API
+        if (ApiConfig.UsarMocks)
+            return await Mocks.ResponderAsync<T>(metodo, url, Json);
+
         using var peticion = new HttpRequestMessage(metodo, url);
         if (cuerpo is not null)
             peticion.Content = JsonContent.Create(cuerpo, cuerpo.GetType(), options: Json);
