@@ -6,6 +6,7 @@ Lógica compartida entre la app móvil (reservas.py) y el escritorio (agenda.py)
   - Jornada nocturna: de 00:00 a 04:00 pertenece al día anterior
   - Control de solapes con bloqueo de fila (.with_for_update()) -> 409 Estudio lleno
   - Generación correlativa de códigos (L808-A001, L808-A002...)
+  - Sprint 3 (Enrique): días cerrados y mover una reserva de hora
 """
 from datetime import date, datetime, time, timedelta
 
@@ -14,7 +15,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from . import config
-from .models import Cliente, Reserva, Servicio, Trabajador
+from .models import Cliente, DiaCerrado, Reserva, Servicio, Trabajador
 
 MENSAJE_FUERA_HORARIO = "Fuera de horario: el estudio abre de lunes a sábado de 19:00 a 04:00."
 
@@ -75,6 +76,30 @@ def validar_futuro(inicio: datetime) -> None:
             status.HTTP_400_BAD_REQUEST,
             "No se puede reservar en una fecha u hora que ya ha pasado.",
         )
+
+
+def dia_cerrado(db: Session, fecha: date) -> DiaCerrado | None:
+    """Sprint 3: devuelve el día cerrado de esa noche, o None si el estudio abre."""
+    return db.get(DiaCerrado, fecha)
+
+
+def validar_dia_abierto(db: Session, inicio: datetime) -> None:
+    """Sprint 3: no se puede reservar (ni mover una reserva) a una noche cerrada."""
+    cerrado = dia_cerrado(db, jornada_de(inicio))
+    if cerrado is not None:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            f"Ese día el estudio está cerrado: {cerrado.motivo}.",
+        )
+
+
+def mensaje_solape(solape: Reserva, inicio: datetime, con_nombre: bool) -> str:
+    """Texto del 409. El móvil nunca ve el nombre de otro cliente; recepción sí."""
+    hora_txt = inicio.strftime("%H:%M")
+    if not con_nombre:
+        return f"Estudio lleno. A las {hora_txt} la cabina ya está reservada. Elige otra hora."
+    artista = (solape.cliente.nombre_artistico if solape.cliente else "otro cliente").rstrip(".")
+    return f"Estudio lleno. A las {hora_txt} la cabina ya está reservada por {artista}. Elige otra hora."
 
 
 # ---------------------------------------------------------------- solapes y códigos
@@ -199,19 +224,13 @@ def crear_reserva(
     validar_horario(inicio, fin)
     validar_futuro(inicio)
 
+    # Sprint 3: noche cerrada (festivo)
+    validar_dia_abierto(db, inicio)
+
     # Regla 5: control de solapes con bloqueo
     solape = buscar_solape(db, inicio, fin)
     if solape is not None:
-        hora_txt = inicio.strftime("%H:%M")
-        if origen == "APP":
-            detalle = f"Estudio lleno. A las {hora_txt} la cabina ya está reservada. Elige otra hora."
-        else:
-            artista = solape.cliente.nombre_artistico if solape.cliente else "otro cliente"
-            detalle = (
-                f"Estudio lleno. A las {hora_txt} la cabina ya está reservada "
-                f"por {artista}. Elige otra hora."
-            )
-        raise HTTPException(status.HTTP_409_CONFLICT, detalle)
+        raise HTTPException(status.HTTP_409_CONFLICT, mensaje_solape(solape, inicio, con_nombre=origen != "APP"))
 
     # Reglas 7 y 8: precio congelado y código correlativo
     reserva = Reserva(
@@ -226,6 +245,33 @@ def crear_reserva(
         estado="CONFIRMADA",
     )
     db.add(reserva)
+    db.commit()
+    db.refresh(reserva)
+    return reserva
+
+
+def mover_reserva(db: Session, reserva: Reserva, inicio: datetime) -> Reserva:
+    """
+    Sprint 3: cambia la hora de una reserva confirmada (E-02b, recepción).
+    Mantiene servicio, cliente, origen y precio. Aplica las mismas reglas que al crear:
+    horario, futuro, día abierto y solapes (sin contar la propia reserva).
+    """
+    if reserva.estado != "CONFIRMADA":
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Solo se pueden mover reservas confirmadas.")
+
+    inicio = _sin_zona_horaria(inicio)
+    fin = inicio + timedelta(minutes=reserva.servicio.duracion_min)
+
+    validar_horario(inicio, fin)
+    validar_futuro(inicio)
+    validar_dia_abierto(db, inicio)
+
+    solape = buscar_solape(db, inicio, fin, excluir_id=reserva.id_reserva)
+    if solape is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, mensaje_solape(solape, inicio, con_nombre=True))
+
+    reserva.inicio = inicio
+    reserva.fin = fin
     db.commit()
     db.refresh(reserva)
     return reserva

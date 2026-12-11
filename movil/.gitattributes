@@ -1,0 +1,3 @@
+# gradlew es un script de Linux/Mac: tiene que guardarse con saltos de línea LF o no funciona
+gradlew text eol=lf
+*.bat text eol=crlf

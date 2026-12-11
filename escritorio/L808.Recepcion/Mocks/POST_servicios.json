@@ -1,0 +1,8 @@
+{
+  "id_servicio": 6,
+  "nombre": "Sesión de prueba",
+  "descripcion": "Ejemplo para los mocks.",
+  "duracion_min": 60,
+  "precio": 20.0,
+  "activo_app": true
+}

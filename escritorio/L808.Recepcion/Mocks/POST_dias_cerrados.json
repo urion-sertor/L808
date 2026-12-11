@@ -1,0 +1,8 @@
+{
+  "fecha": "2027-01-06",
+  "motivo": "Reyes",
+  "cerrado_por": {
+    "id_trabajador": 1,
+    "nombre": "Dani García"
+  }
+}

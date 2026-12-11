@@ -1,0 +1,10 @@
+{
+  "access_token": "token-de-ejemplo-de-los-mocks",
+  "token_type": "bearer",
+  "trabajador": {
+    "id_trabajador": 1,
+    "nombre": "Dani García",
+    "usuario": "dani.recepcion",
+    "rol": "ENCARGADO"
+  }
+}

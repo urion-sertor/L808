@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- M-01 · Inicio de sesión («Entra en la cabina») -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <!-- Parte de arriba: se puede desplazar si el teclado tapa los campos -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <!-- Aviso verde que sale al volver de M-16 («Contraseña cambiada...») -->
+            <TextView
+                android:id="@+id/texto_aviso"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/fondo_aviso"
+                android:padding="12dp"
+                android:textColor="@color/verde"
+                android:textSize="14sp"
+                android:visibility="gone" />
+
+            <TextView
+                style="@style/L808.Logo"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="40dp" />
+
+            <TextView
+                style="@style/L808.Titulo"
+                android:layout_marginTop="24dp"
+                android:gravity="center"
+                android:text="Entra en la cabina" />
+
+            <TextView
+                style="@style/L808.Subtitulo"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:text="Estudio de freestyle · Barcelona" />
+
+            <TextView
+                style="@style/L808.Etiqueta"
+                android:layout_marginTop="32dp"
+                android:text="Email" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/caja_email"
+                style="@style/L808.Campo">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/campo_email"
+                    style="@style/L808.Texto"
+                    android:inputType="textEmailAddress" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/L808.Etiqueta"
+                android:text="Contraseña" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/caja_password"
+                style="@style/L808.Campo">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/campo_password"
+                    style="@style/L808.Texto"
+                    android:inputType="textPassword" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                android:id="@+id/enlace_olvidada"
+                style="@style/L808.Enlace"
+                android:layout_gravity="end"
+                android:layout_marginTop="6dp"
+                android:text="¿Has olvidado la contraseña?"
+                android:textSize="13sp" />
+
+            <!-- Error que devuelve la API («Email o contraseña incorrectos.») -->
+            <TextView
+                android:id="@+id/texto_error"
+                style="@style/L808.Error" />
+
+            <ProgressBar
+                android:id="@+id/cargando"
+                style="@style/L808.Cargando" />
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Parte de abajo: botón Entrar y enlace al registro -->
+    <LinearLayout style="@style/L808.PieBoton">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/boton_entrar"
+            style="@style/L808.Boton"
+            android:text="Entrar" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="¿Primera vez? "
+                android:textColor="@color/texto_suave"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/enlace_registro"
+                style="@style/L808.Enlace"
+                android:text="@string/crea_tu_cuenta"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

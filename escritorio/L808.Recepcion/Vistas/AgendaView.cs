@@ -1,0 +1,678 @@
+using L808.Recepcion.Api;
+using L808.Recepcion.Modelos;
+using L808.Recepcion.Util;
+
+namespace L808.Recepcion.Vistas;
+
+/// <summary>
+/// E-02 · Agenda del día (Oriol · T-E04)
+/// Rejilla horaria de 19:00 a 04:00, panel de detalle, acciones (realizada, cancelar, cambiar hora)
+/// y refresco automático cada 10 segundos sin perder la reserva seleccionada.
+/// </summary>
+public class AgendaView : VistaBase
+{
+    private const int HoraInicio = 19;
+    private const int TotalHoras = 9; // 19:00 a 04:00 (9 franjas de 1 hora)
+    private const int AltoHora = 58;
+    private const int AnchoEjeHoras = 68;
+
+    private DateOnly _fecha;
+    private AgendaDia? _agendaActual;
+    private string? _codigoSeleccionado;
+    private bool _cambiandoFecha;
+    private bool _cargando;
+
+    private readonly System.Windows.Forms.Timer _timerRefresco = new() { Interval = 10_000 };
+
+    // Cabecera
+    private readonly Label lblTitulo = new()
+    {
+        Font = Tema.Titulo(20f),
+        ForeColor = Tema.Negro,
+        AutoSize = true,
+        Location = new Point(40, 28),
+    };
+    private readonly Button btnDiaAnterior = Tema.BotonSecundario("◀");
+    private readonly DateTimePicker dtpFecha = new()
+    {
+        Format = DateTimePickerFormat.Short,
+        Font = Tema.Texto(10f),
+        Width = 115,
+    };
+    private readonly Button btnDiaSiguiente = Tema.BotonSecundario("▶");
+    private readonly Button btnActualizar = Tema.BotonSecundario("Actualizar");
+    private readonly Button btnNuevaReserva = Tema.BotonPrincipal("Nueva reserva");
+    private readonly Label lblError = Tema.TextoError();
+
+    // Área principal: rejilla izquierda + detalle derecha
+    private readonly Panel panelPrincipal = new() { BackColor = Color.Transparent };
+    private readonly Panel panelRejillaContenedor = new()
+    {
+        BackColor = Tema.Blanco,
+        BorderStyle = BorderStyle.FixedSingle,
+        AutoScroll = true,
+    };
+    private readonly PanelDobleBuffer lienzoRejilla = new() { BackColor = Tema.Blanco };
+    private readonly Label lblVacioRejilla = new()
+    {
+        AutoSize = false,
+        TextAlign = ContentAlignment.MiddleCenter,
+        Font = Tema.Texto(11f),
+        ForeColor = Tema.Gris,
+        BackColor = Color.Transparent,
+        Visible = false,
+    };
+
+    // Panel de detalle
+    private readonly Panel panelDetalle = new()
+    {
+        BackColor = Tema.Blanco,
+        BorderStyle = BorderStyle.FixedSingle,
+    };
+    private readonly Label lblDetallePlaceholder = new()
+    {
+        Text = "Selecciona una reserva de la agenda para ver su detalle.",
+        Font = Tema.Texto(10f),
+        ForeColor = Tema.Gris,
+        AutoSize = false,
+        TextAlign = ContentAlignment.MiddleCenter,
+        Dock = DockStyle.Fill,
+    };
+    private readonly Panel panelDetalleContenido = new() { Dock = DockStyle.Fill, BackColor = Tema.Blanco, AutoScroll = true, Visible = false };
+    private readonly Label lblEstadoBadge = new()
+    {
+        AutoSize = false,
+        Size = new Size(120, 28),
+        TextAlign = ContentAlignment.MiddleCenter,
+        Font = Tema.Negrita(9f),
+    };
+    private readonly Label lblDetalleServicio = new() { Font = Tema.Titulo(14f), ForeColor = Tema.Negro, AutoSize = false };
+    private readonly Label lblDetalleCliente = new() { Font = Tema.Negrita(11f), ForeColor = Tema.Negro, AutoSize = true };
+    private readonly Label lblDetalleTelefono = new() { Font = Tema.Texto(10f), ForeColor = Tema.Gris, AutoSize = true };
+    private readonly Label lblDetalleHora = new() { Font = Tema.Negrita(10f), ForeColor = Tema.Negro, AutoSize = true };
+    private readonly Label lblDetalleCodigo = new() { Font = Tema.Texto(10f), ForeColor = Tema.Negro, AutoSize = true };
+    private readonly Label lblDetallePrecio = new() { Font = Tema.Negrita(10.5f), ForeColor = Tema.VerdeOscuro, AutoSize = true };
+    private readonly Label lblDetalleRegistradaPor = new() { Font = Tema.Texto(10f), ForeColor = Tema.Negro, AutoSize = true };
+    private readonly Label lblDetalleError = Tema.TextoError();
+    private readonly Button btnCambiarHora = Tema.BotonSecundario("Cambiar hora");
+    private readonly Button btnMarcarRealizada = Tema.BotonPrincipal("Marcar como realizada");
+    private readonly Button btnCancelarReserva = Tema.BotonSecundario("Cancelar reserva");
+
+    public AgendaView() : this(Formatos.Jornada(DateTime.Now)) { }
+
+    public AgendaView(DateOnly fechaInicial)
+    {
+        _fecha = fechaInicial;
+        ContenedorEstado = panelRejillaContenedor;
+
+        ConstruirCabecera();
+        ConstruirCuerpo();
+        ConstruirPanelDetalle();
+
+        _timerRefresco.Tick += async (_, _) =>
+        {
+            if (!Visible || _cargando) return;
+            await CargarAgendaAsync(silencioso: true);
+        };
+
+        Resize += (_, _) => Recolocar();
+        VisibleChanged += (_, _) =>
+        {
+            if (Visible) _timerRefresco.Start();
+            else _timerRefresco.Stop();
+        };
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _timerRefresco.Stop();
+            _timerRefresco.Dispose();
+        }
+        base.Dispose(disposing);
+    }
+
+    // ------------------------------------------------------------------ diseño
+
+    private void ConstruirCabecera()
+    {
+        lblTitulo.Text = Formatos.FechaLarga(_fecha);
+
+        btnDiaAnterior.Size = new Size(38, 36);
+        btnDiaAnterior.Click += async (_, _) => await CambiarFechaAsync(_fecha.AddDays(-1));
+
+        dtpFecha.Value = _fecha.ToDateTime(TimeOnly.MinValue);
+        dtpFecha.ValueChanged += async (_, _) =>
+        {
+            if (_cambiandoFecha) return;
+            await CambiarFechaAsync(DateOnly.FromDateTime(dtpFecha.Value));
+        };
+
+        btnDiaSiguiente.Size = new Size(38, 36);
+        btnDiaSiguiente.Click += async (_, _) => await CambiarFechaAsync(_fecha.AddDays(1));
+
+        btnActualizar.Size = new Size(105, 36);
+        btnActualizar.Click += async (_, _) => await CargarAgendaAsync(silencioso: false);
+
+        btnNuevaReserva.Size = new Size(165, 38);
+        btnNuevaReserva.Click += async (_, _) => await AbrirNuevaReservaAsync();
+
+        lblError.Location = new Point(40, 74);
+        lblError.Size = new Size(760, 22);
+
+        Controls.AddRange(new Control[]
+        {
+            lblTitulo, btnDiaAnterior, dtpFecha, btnDiaSiguiente,
+            btnActualizar, btnNuevaReserva, lblError,
+        });
+    }
+
+    private void ConstruirCuerpo()
+    {
+        lienzoRejilla.Paint += PintarFondoRejilla;
+        lienzoRejilla.Location = new Point(0, 0);
+
+        lblVacioRejilla.Parent = lienzoRejilla;
+        panelRejillaContenedor.Controls.Add(lienzoRejilla);
+
+        panelPrincipal.Controls.Add(panelRejillaContenedor);
+        panelPrincipal.Controls.Add(panelDetalle);
+        Controls.Add(panelPrincipal);
+    }
+
+    private void ConstruirPanelDetalle()
+    {
+        panelDetalle.Controls.Add(lblDetallePlaceholder);
+        panelDetalle.Controls.Add(panelDetalleContenido);
+
+        const int x = 22;
+        var y = 22;
+
+        var lblSeccion = new Label
+        {
+            Text = "Detalle de la sesión",
+            Font = Tema.Negrita(10f),
+            ForeColor = Tema.Gris,
+            AutoSize = true,
+            Location = new Point(x, y),
+        };
+        y += 28;
+
+        lblEstadoBadge.Location = new Point(x, y);
+        y += 38;
+
+        lblDetalleServicio.SetBounds(x, y, 276, 48);
+        y += 54;
+
+        y = AñadirDatoDetalle("Cliente", lblDetalleCliente, x, y);
+        y = AñadirDatoDetalle("Teléfono", lblDetalleTelefono, x, y);
+        y = AñadirDatoDetalle("Hora", lblDetalleHora, x, y);
+        y = AñadirDatoDetalle("Código", lblDetalleCodigo, x, y);
+        y = AñadirDatoDetalle("Precio", lblDetallePrecio, x, y);
+        y = AñadirDatoDetalle("Registrada por", lblDetalleRegistradaPor, x, y);
+
+        lblDetalleError.SetBounds(x, y + 2, 276, 36);
+        y += 40;
+
+        btnCambiarHora.SetBounds(x, y, 276, 38);
+        btnCambiarHora.Click += async (_, _) => await AbrirCambiarHoraAsync();
+        y += 46;
+
+        btnMarcarRealizada.SetBounds(x, y, 276, 40);
+        btnMarcarRealizada.Click += async (_, _) => await MarcarRealizadaAsync();
+        y += 48;
+
+        btnCancelarReserva.SetBounds(x, y, 276, 38);
+        btnCancelarReserva.ForeColor = Tema.Rojo;
+        btnCancelarReserva.Click += async (_, _) => await CancelarReservaAsync();
+
+        panelDetalleContenido.Controls.AddRange(new Control[]
+        {
+            lblSeccion, lblEstadoBadge, lblDetalleServicio,
+            lblDetalleCliente, lblDetalleTelefono, lblDetalleHora,
+            lblDetalleCodigo, lblDetallePrecio, lblDetalleRegistradaPor,
+            lblDetalleError, btnCambiarHora, btnMarcarRealizada, btnCancelarReserva,
+        });
+    }
+
+    private int AñadirDatoDetalle(string etiqueta, Label valor, int x, int y)
+    {
+        var lbl = new Label
+        {
+            Text = etiqueta,
+            Font = Tema.Negrita(8.5f),
+            ForeColor = Tema.Gris,
+            AutoSize = true,
+            Location = new Point(x, y),
+        };
+        valor.Location = new Point(x, y + 16);
+        panelDetalleContenido.Controls.Add(lbl);
+        return y + 44;
+    }
+
+    private void Recolocar()
+    {
+        var derecha = Math.Max(780, Width - 40);
+        btnNuevaReserva.Location = new Point(derecha - btnNuevaReserva.Width, 26);
+        btnActualizar.Location = new Point(btnNuevaReserva.Left - btnActualizar.Width - 10, 27);
+        btnDiaSiguiente.Location = new Point(btnActualizar.Left - btnDiaSiguiente.Width - 14, 27);
+        dtpFecha.Location = new Point(btnDiaSiguiente.Left - dtpFecha.Width - 6, 31);
+        btnDiaAnterior.Location = new Point(dtpFecha.Left - btnDiaAnterior.Width - 6, 27);
+
+        panelPrincipal.SetBounds(40, 100, Math.Max(700, Width - 80), Math.Max(300, Height - 132));
+
+        const int anchoDetalle = 320;
+        const int separacion = 18;
+        var anchoRejilla = Math.Max(360, panelPrincipal.Width - anchoDetalle - separacion);
+
+        panelRejillaContenedor.SetBounds(0, 0, anchoRejilla, panelPrincipal.Height);
+        panelDetalle.SetBounds(anchoRejilla + separacion, 0, anchoDetalle, panelPrincipal.Height);
+
+        var altoLienzo = Math.Max(panelRejillaContenedor.ClientSize.Height, TotalHoras * AltoHora + 24);
+        var anchoLienzo = Math.Max(340, panelRejillaContenedor.ClientSize.Width);
+        lienzoRejilla.Size = new Size(anchoLienzo, altoLienzo);
+
+        if (_agendaActual is not null)
+            PintarBloques(_agendaActual);
+    }
+
+    // ------------------------------------------------------------------ carga
+
+    public override async Task CargarAsync()
+    {
+        await CargarAgendaAsync(silencioso: false);
+        _timerRefresco.Start();
+    }
+
+    private async Task CambiarFechaAsync(DateOnly nuevaFecha)
+    {
+        _fecha = nuevaFecha;
+        _codigoSeleccionado = null;
+        ActualizarCabeceraFecha();
+        await CargarAgendaAsync(silencioso: false);
+    }
+
+    private void ActualizarCabeceraFecha()
+    {
+        lblTitulo.Text = Formatos.FechaLarga(_fecha);
+        _cambiandoFecha = true;
+        dtpFecha.Value = _fecha.ToDateTime(TimeOnly.MinValue);
+        _cambiandoFecha = false;
+    }
+
+    private async Task CargarAgendaAsync(bool silencioso)
+    {
+        if (_cargando) return;
+        _cargando = true;
+        lblError.Text = "";
+
+        if (!silencioso)
+        {
+            MostrarCargando();
+            ControlesNavegacionActivos(false);
+        }
+
+        try
+        {
+            var agenda = await ApiClient.Instancia.AgendaAsync(_fecha);
+            _agendaActual = agenda;
+            OcultarEstado();
+
+            if (agenda.Cerrado)
+            {
+                LimpiarBloques();
+                var motivo = string.IsNullOrWhiteSpace(agenda.Motivo) ? "día festivo" : agenda.Motivo;
+                MostrarVacio($"Estudio cerrado: {motivo}");
+                ActualizarDetalle(null);
+            }
+            else
+            {
+                PintarBloques(agenda);
+                var seleccionada = _codigoSeleccionado is null
+                    ? null
+                    : agenda.Reservas.FirstOrDefault(r => r.CodigoReserva == _codigoSeleccionado);
+
+                if (seleccionada is null)
+                    _codigoSeleccionado = null;
+
+                ActualizarDetalle(seleccionada);
+            }
+        }
+        catch (ApiException ex) when (ex.StatusCode == System.Net.HttpStatusCode.BadRequest && _fecha.DayOfWeek == DayOfWeek.Sunday)
+        {
+            _agendaActual = null;
+            LimpiarBloques();
+            MostrarVacio("El estudio no abre los domingos");
+            ActualizarDetalle(null);
+        }
+        catch (Exception ex)
+        {
+            if (silencioso && ex is SinConexionException)
+            {
+                Principal?.MostrarSinConexion();
+                return;
+            }
+            ManejarError(ex, lblError);
+        }
+        finally
+        {
+            _cargando = false;
+            if (!IsDisposed)
+                ControlesNavegacionActivos(true);
+        }
+    }
+
+    private void ControlesNavegacionActivos(bool activo)
+    {
+        btnDiaAnterior.Enabled = activo;
+        btnDiaSiguiente.Enabled = activo;
+        dtpFecha.Enabled = activo;
+        btnActualizar.Enabled = activo;
+        btnNuevaReserva.Enabled = activo;
+    }
+
+    // ------------------------------------------------------------------ rejilla
+
+    private void PintarFondoRejilla(object? sender, PaintEventArgs e)
+    {
+        var g = e.Graphics;
+        using var lapizHora = new Pen(Tema.GrisClaro, 1);
+        using var lapizMedia = new Pen(ColorTranslator.FromHtml("#EEF1EF"), 1);
+        using var pincelHora = new SolidBrush(Tema.Gris);
+        using var fuenteHora = Tema.Negrita(9f);
+
+        for (var i = 0; i <= TotalHoras; i++)
+        {
+            var y = 12 + i * AltoHora;
+            var hora = (HoraInicio + i) % 24;
+            g.DrawString($"{hora:00}:00", fuenteHora, pincelHora, 14, y - 7);
+            g.DrawLine(lapizHora, AnchoEjeHoras, y, lienzoRejilla.Width - 16, y);
+
+            if (i < TotalHoras)
+            {
+                var yMedia = y + AltoHora / 2;
+                g.DrawLine(lapizMedia, AnchoEjeHoras, yMedia, lienzoRejilla.Width - 16, yMedia);
+            }
+        }
+    }
+
+    private void LimpiarBloques()
+    {
+        lienzoRejilla.SuspendLayout();
+        var bloques = lienzoRejilla.Controls.Cast<Control>().Where(c => c != lblVacioRejilla).ToList();
+        foreach (var b in bloques)
+        {
+            lienzoRejilla.Controls.Remove(b);
+            b.Dispose();
+        }
+        lblVacioRejilla.Visible = false;
+        lienzoRejilla.ResumeLayout();
+    }
+
+    private void PintarBloques(AgendaDia agenda)
+    {
+        lienzoRejilla.SuspendLayout();
+        var bloques = lienzoRejilla.Controls.Cast<Control>().Where(c => c != lblVacioRejilla).ToList();
+        foreach (var b in bloques)
+        {
+            lienzoRejilla.Controls.Remove(b);
+            b.Dispose();
+        }
+
+        if (agenda.Reservas.Count == 0)
+        {
+            lblVacioRejilla.Text = "No hay sesiones esta noche";
+            lblVacioRejilla.SetBounds(AnchoEjeHoras, 12, Math.Max(200, lienzoRejilla.Width - AnchoEjeHoras - 16), TotalHoras * AltoHora);
+            lblVacioRejilla.Visible = true;
+            lblVacioRejilla.BringToFront();
+            lienzoRejilla.ResumeLayout();
+            return;
+        }
+
+        lblVacioRejilla.Visible = false;
+        var apertura = _fecha.ToDateTime(new TimeOnly(HoraInicio, 0));
+        var anchoBloque = Math.Max(220, lienzoRejilla.Width - AnchoEjeHoras - 24);
+
+        foreach (var reserva in agenda.Reservas)
+        {
+            var minInicio = (reserva.Inicio - apertura).TotalMinutes;
+            var duracion = Math.Max(30, (reserva.Fin - reserva.Inicio).TotalMinutes);
+
+            var y = 12 + (int)Math.Round(minInicio / 60.0 * AltoHora) + 2;
+            var alto = Math.Max(26, (int)Math.Round(duracion / 60.0 * AltoHora) - 4);
+
+            var bloque = CrearBloqueReserva(reserva, AnchoEjeHoras + 6, y, anchoBloque, alto);
+            lienzoRejilla.Controls.Add(bloque);
+        }
+
+        lienzoRejilla.ResumeLayout();
+    }
+
+    private Panel CrearBloqueReserva(AgendaReserva reserva, int x, int y, int ancho, int alto)
+    {
+        var esRealizada = reserva.Estado.Equals("REALIZADA", StringComparison.OrdinalIgnoreCase);
+        var esSeleccionada = reserva.CodigoReserva == _codigoSeleccionado;
+
+        var fondo = esRealizada ? Tema.Fondo : ColorTranslator.FromHtml("#E7FAF4");
+        var acento = esRealizada ? Tema.GrisBarra : Tema.Verde;
+        var borde = esSeleccionada ? Tema.Negro : (esRealizada ? Tema.GrisClaro : Tema.VerdeOscuro);
+
+        var bloque = new Panel
+        {
+            Location = new Point(x, y),
+            Size = new Size(ancho, alto),
+            BackColor = fondo,
+            Cursor = Cursors.Hand,
+            Tag = reserva.CodigoReserva,
+        };
+
+        bloque.Paint += (_, e) =>
+        {
+            using var brochaAcento = new SolidBrush(acento);
+            e.Graphics.FillRectangle(brochaAcento, 0, 0, 5, bloque.Height);
+
+            using var lapizBorde = new Pen(borde, esSeleccionada ? 2f : 1f);
+            e.Graphics.DrawRectangle(lapizBorde, 0, 0, bloque.Width - 1, bloque.Height - 1);
+        };
+
+        var compacto = alto < 44;
+        var textoCabecera = $"{Formatos.Franja(reserva.Inicio, reserva.Fin)} · {reserva.Servicio.Nombre}";
+        var lblLinea1 = new Label
+        {
+            Text = compacto ? $"{textoCabecera} — {reserva.Cliente.NombreArtistico}" : textoCabecera,
+            Font = Tema.Negrita(compacto ? 8.5f : 9.5f),
+            ForeColor = esRealizada ? Tema.Gris : Tema.Negro,
+            AutoSize = false,
+            AutoEllipsis = true,
+            Location = new Point(12, compacto ? 4 : 6),
+            Size = new Size(ancho - 24, compacto ? 18 : 20),
+            BackColor = Color.Transparent,
+            Cursor = Cursors.Hand,
+        };
+        bloque.Controls.Add(lblLinea1);
+
+        if (!compacto)
+        {
+            var lblLinea2 = new Label
+            {
+                Text = esRealizada
+                    ? $"{reserva.Cliente.NombreArtistico} · Realizada"
+                    : reserva.Cliente.NombreArtistico,
+                Font = Tema.Texto(9f),
+                ForeColor = Tema.Gris,
+                AutoSize = false,
+                AutoEllipsis = true,
+                Location = new Point(12, 26),
+                Size = new Size(ancho - 24, 18),
+                BackColor = Color.Transparent,
+                Cursor = Cursors.Hand,
+            };
+            lblLinea2.Click += (_, _) => SeleccionarReserva(reserva);
+            bloque.Controls.Add(lblLinea2);
+        }
+
+        bloque.Click += (_, _) => SeleccionarReserva(reserva);
+        lblLinea1.Click += (_, _) => SeleccionarReserva(reserva);
+
+        return bloque;
+    }
+
+    private void SeleccionarReserva(AgendaReserva reserva)
+    {
+        _codigoSeleccionado = reserva.CodigoReserva;
+        if (_agendaActual is not null)
+            PintarBloques(_agendaActual);
+        ActualizarDetalle(reserva);
+    }
+
+    // ------------------------------------------------------------------ detalle y acciones
+
+    private void ActualizarDetalle(AgendaReserva? reserva)
+    {
+        lblDetalleError.Text = "";
+
+        if (reserva is null)
+        {
+            panelDetalleContenido.Visible = false;
+            lblDetallePlaceholder.Visible = true;
+            return;
+        }
+
+        lblDetallePlaceholder.Visible = false;
+        panelDetalleContenido.Visible = true;
+
+        var esConfirmada = reserva.Estado.Equals("CONFIRMADA", StringComparison.OrdinalIgnoreCase);
+
+        lblEstadoBadge.Text = Formatos.Estado(reserva.Estado);
+        lblEstadoBadge.BackColor = esConfirmada ? Tema.Verde : Tema.GrisClaro;
+        lblEstadoBadge.ForeColor = esConfirmada ? Tema.Negro : Tema.Gris;
+
+        lblDetalleServicio.Text = reserva.Servicio.Nombre;
+        lblDetalleCliente.Text = reserva.Cliente.NombreArtistico;
+        lblDetalleTelefono.Text = Formatos.Telefono(reserva.Cliente.Telefono);
+        lblDetalleHora.Text = $"{Formatos.FechaCorta(Formatos.Jornada(reserva.Inicio))} · {Formatos.Franja(reserva.Inicio, reserva.Fin)}";
+        lblDetalleCodigo.Text = reserva.CodigoReserva;
+        lblDetallePrecio.Text = Formatos.Precio(reserva.Precio);
+        lblDetalleRegistradaPor.Text = reserva.RegistradaPor is not null
+            ? $"{reserva.RegistradaPor.Nombre} ({Formatos.Origen(reserva.Origen)})"
+            : "App";
+
+        btnCambiarHora.Visible = esConfirmada;
+        btnMarcarRealizada.Visible = esConfirmada;
+        btnCancelarReserva.Visible = esConfirmada;
+    }
+
+    private async Task MarcarRealizadaAsync()
+    {
+        var reserva = ObtenerSeleccionada();
+        if (reserva is null) return;
+
+        lblDetalleError.Text = "";
+        AccionesDetalleActivas(false);
+        try
+        {
+            await ApiClient.Instancia.MarcarRealizadaAsync(reserva.CodigoReserva);
+            await CargarAgendaAsync(silencioso: false);
+        }
+        catch (Exception ex)
+        {
+            ManejarError(ex, lblDetalleError);
+        }
+        finally
+        {
+            if (!IsDisposed) AccionesDetalleActivas(true);
+        }
+    }
+
+    private async Task CancelarReservaAsync()
+    {
+        var reserva = ObtenerSeleccionada();
+        if (reserva is null) return;
+
+        var confirmacion = MessageBox.Show(
+            $"¿Cancelar la reserva {reserva.CodigoReserva} de {reserva.Cliente.NombreArtistico} ({Formatos.Franja(reserva.Inicio, reserva.Fin)})?",
+            "Cancelar reserva",
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Question);
+
+        if (confirmacion != DialogResult.Yes) return;
+
+        lblDetalleError.Text = "";
+        AccionesDetalleActivas(false);
+        try
+        {
+            await ApiClient.Instancia.CancelarAsync(reserva.CodigoReserva);
+            _codigoSeleccionado = null;
+            await CargarAgendaAsync(silencioso: false);
+        }
+        catch (Exception ex)
+        {
+            ManejarError(ex, lblDetalleError);
+        }
+        finally
+        {
+            if (!IsDisposed) AccionesDetalleActivas(true);
+        }
+    }
+
+    private async Task AbrirNuevaReservaAsync()
+    {
+        _timerRefresco.Stop();
+        try
+        {
+            using var form = new NuevaReservaForm(_fecha, Principal);
+            if (form.ShowDialog(FindForm()) == DialogResult.OK && form.ReservaCreada is not null)
+            {
+                _fecha = Formatos.Jornada(form.ReservaCreada.Inicio);
+                _codigoSeleccionado = form.ReservaCreada.CodigoReserva;
+                ActualizarCabeceraFecha();
+                await CargarAgendaAsync(silencioso: false);
+            }
+        }
+        finally
+        {
+            if (!IsDisposed && Visible) _timerRefresco.Start();
+        }
+    }
+
+    private async Task AbrirCambiarHoraAsync()
+    {
+        var reserva = ObtenerSeleccionada();
+        if (reserva is null) return;
+
+        _timerRefresco.Stop();
+        try
+        {
+            using var form = new CambiarHoraForm(reserva, Principal);
+            if (form.ShowDialog(FindForm()) == DialogResult.OK && form.ReservaActualizada is not null)
+            {
+                _fecha = Formatos.Jornada(form.ReservaActualizada.Inicio);
+                _codigoSeleccionado = form.ReservaActualizada.CodigoReserva;
+                ActualizarCabeceraFecha();
+                await CargarAgendaAsync(silencioso: false);
+            }
+        }
+        finally
+        {
+            if (!IsDisposed && Visible) _timerRefresco.Start();
+        }
+    }
+
+    private AgendaReserva? ObtenerSeleccionada() =>
+        _codigoSeleccionado is null || _agendaActual is null
+            ? null
+            : _agendaActual.Reservas.FirstOrDefault(r => r.CodigoReserva == _codigoSeleccionado);
+
+    private void AccionesDetalleActivas(bool activo)
+    {
+        btnCambiarHora.Enabled = activo;
+        btnMarcarRealizada.Enabled = activo;
+        btnCancelarReserva.Enabled = activo;
+    }
+
+    private sealed class PanelDobleBuffer : Panel
+    {
+        public PanelDobleBuffer() => DoubleBuffered = true;
+    }
+}

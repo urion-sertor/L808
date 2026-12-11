@@ -1,0 +1,8 @@
+{
+  "id_servicio": 1,
+  "nombre": "Freestyle exprés",
+  "descripcion": "Eliges beat y grabas",
+  "duracion_min": 30,
+  "precio": 12.0,
+  "activo_app": true
+}
