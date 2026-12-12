@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fondo_oscuro"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <!-- Icono circular de confirmación -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="76dp"
+            android:layout_height="76dp"
+            android:layout_marginTop="24dp"
+            app:cardBackgroundColor="@color/verde_oscuro"
+            app:cardCornerRadius="38dp"
+            app:strokeColor="@color/verde_principal"
+            app:strokeWidth="2dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="✓"
+                android:textColor="@color/verde_principal"
+                android:textSize="34sp"
+                android:textStyle="bold" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="¡Cabina reservada!"
+            android:textColor="@color/texto_claro"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:text="Tu sesión está confirmada. Recuerda que el pago se realiza al llegar al estudio."
+            android:textColor="@color/texto_secundario"
+            android:textSize="14sp" />
+
+        <!-- Tarjeta resumen con código y datos de la reserva -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            app:cardBackgroundColor="@color/superficie_tarjeta"
+            app:cardCornerRadius="16dp"
+            app:strokeColor="@color/borde_sutil"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="CÓDIGO DE RESERVA"
+                    android:textColor="@color/texto_secundario"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvConfirmadaCodigo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="monospace"
+                    android:text="L808-A001"
+                    android:textColor="@color/verde_principal"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginVertical="16dp"
+                    android:background="@color/borde_sutil" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Servicio"
+                    android:textColor="@color/texto_secundario"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvConfirmadaServicio"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Batalla grabada · 1 h"
+                    android:textColor="@color/texto_claro"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="Fecha y hora"
+                    android:textColor="@color/texto_secundario"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvConfirmadaFechaHora"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Sáb 14 nov · 18:00 – 19:00"
+                    android:textColor="@color/texto_claro"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="Importe orientativo"
+                    android:textColor="@color/texto_secundario"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvConfirmadaPrecio"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="25 € (pago en cabina)"
+                    android:textColor="@color/texto_claro"
+                    android:textSize="15sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:minHeight="24dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnVerMisSesiones"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:text="Ver mis sesiones"
+            android:textAllCaps="false"
+            android:textColor="@color/fondo_oscuro"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            app:backgroundTint="@color/verde_principal"
+            app:cornerRadius="14dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnVolverInicioConfirmada"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
+            android:text="Volver al inicio"
+            android:textAllCaps="false"
+            android:textColor="@color/texto_secundario"
+            android:textSize="15sp" />
+    </LinearLayout>
+</ScrollView>

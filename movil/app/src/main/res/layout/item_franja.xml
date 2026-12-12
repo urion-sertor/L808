@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/cardFranja"
+    android:layout_width="match_parent"
+    android:layout_height="46dp"
+    android:layout_margin="4dp"
+    app:cardBackgroundColor="@color/superficie_tarjeta"
+    app:cardCornerRadius="10dp"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/borde_sutil"
+    app:strokeWidth="1dp">
+
+    <TextView
+        android:id="@+id/tvHoraFranja"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:text="01:00"
+        android:textColor="@color/texto_claro"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+</com.google.android.material.card.MaterialCardView>

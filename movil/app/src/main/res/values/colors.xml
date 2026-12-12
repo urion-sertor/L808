@@ -10,4 +10,11 @@
     <color name="borde">#262A2E</color>
     <color name="texto_suave">#9AA19E</color>
     <color name="rojo_error">#FF6B5A</color>
+    <!-- Alias para catálogo y reserva -->
+    <color name="superficie_tarjeta">@color/tarjeta</color>
+    <color name="borde_sutil">@color/borde</color>
+    <color name="verde_principal">@color/verde</color>
+    <color name="texto_claro">@color/fondo_claro</color>
+    <color name="texto_secundario">@color/texto_suave</color>
+    <color name="error_rojo">@color/rojo_error</color>
 </resources>
