@@ -5,6 +5,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -15,17 +16,40 @@ import com.google.android.material.button.MaterialButton;
 import java.util.Locale;
 
 import cat.l808.app.R;
+import cat.l808.app.api.ApiCallback;
+import cat.l808.app.api.ApiClient;
+import cat.l808.app.api.ApiError;
 import cat.l808.app.model.Servicio;
+import cat.l808.app.ui.comun.SinConexionFragment;
 import cat.l808.app.ui.reserva.ElegirHoraFragment;
+import retrofit2.Call;
 
+/**
+ * M-04 · Detalle del servicio seleccionado.
+ * Muestra nombre, duración, precio orientativo, descripción y el botón para elegir hora.
+ */
 public class ServicioDetalleFragment extends Fragment {
 
+    // Claves para pasar los datos del servicio dentro del Bundle
     private static final String ARG_ID = "id_servicio";
     private static final String ARG_NOMBRE = "nombre";
     private static final String ARG_DESCRIPCION = "descripcion";
     private static final String ARG_DURACION = "duracion_min";
     private static final String ARG_PRECIO = "precio";
 
+    private int idServicio;
+    private String nombre;
+    private String descripcion;
+    private int duracionMin;
+    private double precio;
+
+    private TextView tvNombre;
+    private TextView tvDuracion;
+    private TextView tvPrecio;
+    private TextView tvDescripcion;
+    private Call<Servicio> llamadaDetalle;
+
+    /** Crea el fragmento empaquetando los datos básicos del servicio tocado en Inicio. */
     public static ServicioDetalleFragment newInstance(Servicio servicio) {
         ServicioDetalleFragment fragment = new ServicioDetalleFragment();
         Bundle args = new Bundle();
@@ -50,34 +74,31 @@ public class ServicioDetalleFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         View btnVolver = view.findViewById(R.id.btnVolverDetalle);
-        TextView tvNombre = view.findViewById(R.id.tvDetalleNombre);
-        TextView tvDuracion = view.findViewById(R.id.tvDetalleDuracion);
-        TextView tvPrecio = view.findViewById(R.id.tvDetallePrecio);
-        TextView tvDescripcion = view.findViewById(R.id.tvDetalleDescripcion);
+        tvNombre = view.findViewById(R.id.tvDetalleNombre);
+        tvDuracion = view.findViewById(R.id.tvDetalleDuracion);
+        tvPrecio = view.findViewById(R.id.tvDetallePrecio);
+        tvDescripcion = view.findViewById(R.id.tvDetalleDescripcion);
         MaterialButton btnReservar = view.findViewById(R.id.btnReservarServicio);
 
+        // Recuperamos los datos recibidos al abrir la pantalla
         Bundle args = getArguments();
         if (args != null) {
-            String nombre = args.getString(ARG_NOMBRE, "");
-            String descripcion = args.getString(ARG_DESCRIPCION, "");
-            int duracionMin = args.getInt(ARG_DURACION, 60);
-            double precio = args.getDouble(ARG_PRECIO, 25.0);
-
-            tvNombre.setText(nombre);
-            tvDuracion.setText(formatearDuracion(duracionMin));
-            tvPrecio.setText(formatearPrecio(precio) + " orientativo");
-            tvDescripcion.setText(descripcion);
+            idServicio = args.getInt(ARG_ID, 1);
+            nombre = args.getString(ARG_NOMBRE, "");
+            descripcion = args.getString(ARG_DESCRIPCION, "");
+            duracionMin = args.getInt(ARG_DURACION, 60);
+            precio = args.getDouble(ARG_PRECIO, 25.0);
         }
+
+        // Pintamos al instante con lo que ya traíamos y refrescamos desde la API
+        pintarDatos();
+        cargarDetalleApi();
 
         btnVolver.setOnClickListener(v -> requireActivity().getSupportFragmentManager().popBackStack());
 
+        // Al pulsar "Reservar este servicio", pasamos a M-05 (Elegir día y hora)
         btnReservar.setOnClickListener(v -> {
-            int id = args != null ? args.getInt(ARG_ID, 1) : 1;
-            String nombre = args != null ? args.getString(ARG_NOMBRE, "") : "";
-            int duracionMin = args != null ? args.getInt(ARG_DURACION, 60) : 60;
-            double precio = args != null ? args.getDouble(ARG_PRECIO, 25.0) : 25.0;
-
-            ElegirHoraFragment elegirHora = ElegirHoraFragment.newInstance(id, nombre, duracionMin, precio);
+            ElegirHoraFragment elegirHora = ElegirHoraFragment.newInstance(idServicio, nombre, duracionMin, precio);
             requireActivity().getSupportFragmentManager().beginTransaction()
                     .replace(R.id.contenedor, elegirHora)
                     .addToBackStack(null)
@@ -85,6 +106,47 @@ public class ServicioDetalleFragment extends Fragment {
         });
     }
 
+    /** Rellena los textos de la interfaz con los datos actuales del servicio. */
+    private void pintarDatos() {
+        tvNombre.setText(nombre);
+        tvDuracion.setText(formatearDuracion(duracionMin));
+        tvPrecio.setText(formatearPrecio(precio) + " orientativo");
+        tvDescripcion.setText(descripcion);
+    }
+
+    /** Consulta GET /api/servicios/{id} por si el precio o descripción han cambiado. */
+    private void cargarDetalleApi() {
+        llamadaDetalle = ApiClient.api().servicio(idServicio);
+        llamadaDetalle.enqueue(new ApiCallback<Servicio>() {
+            @Override
+            public void onOk(Servicio s) {
+                if (!isAdded() || s == null) return;
+                nombre = s.nombre;
+                descripcion = s.descripcion;
+                duracionMin = s.duracion_min;
+                precio = s.precio;
+                pintarDatos();
+            }
+
+            @Override
+            public void onError(ApiError error) {
+                if (!isAdded()) return;
+                if (!SinConexionFragment.abrirSiHaceFalta(ServicioDetalleFragment.this, error)) {
+                    Toast.makeText(requireContext(), error.detail, Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        if (llamadaDetalle != null) {
+            llamadaDetalle.cancel();
+        }
+    }
+
+    /** Muestra el precio sin decimales si es entero (25 €) o con 2 decimales (12.50 €). */
     private String formatearPrecio(double precio) {
         if (precio == (long) precio) {
             return String.format(Locale.getDefault(), "%d €", (long) precio);
@@ -92,6 +154,7 @@ public class ServicioDetalleFragment extends Fragment {
         return String.format(Locale.getDefault(), "%.2f €", precio);
     }
 
+    /** Convierte minutos a texto legible (ej. 30 -> "30 min", 120 -> "2 h"). */
     private String formatearDuracion(int minutos) {
         if (minutos < 60) {
             return minutos + " min";

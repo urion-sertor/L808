@@ -5,6 +5,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -16,9 +17,25 @@ import java.util.ArrayList;
 import java.util.List;
 
 import cat.l808.app.R;
+import cat.l808.app.api.ApiCallback;
+import cat.l808.app.api.ApiClient;
+import cat.l808.app.api.ApiError;
+import cat.l808.app.model.Cliente;
 import cat.l808.app.model.Servicio;
+import cat.l808.app.sesion.SesionManager;
+import cat.l808.app.ui.comun.SinConexionFragment;
+import retrofit2.Call;
 
+/**
+ * M-03 · Pantalla de Inicio.
+ * Saluda al artista con sesión iniciada y muestra la lista de servicios disponibles.
+ */
 public class InicioFragment extends Fragment {
+
+    private TextView tvDisponibles;
+    private final List<Servicio> listaServicios = new ArrayList<>();
+    private ServicioAdapter adapter;
+    private Call<List<Servicio>> llamadaServicios;
 
     @Nullable
     @Override
@@ -32,42 +49,67 @@ public class InicioFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         TextView tvSaludoNombre = view.findViewById(R.id.tvSaludoNombre);
-        TextView tvDisponibles = view.findViewById(R.id.tvDisponibles);
+        tvDisponibles = view.findViewById(R.id.tvDisponibles);
         RecyclerView rvServicios = view.findViewById(R.id.rvServicios);
 
-        tvSaludoNombre.setText("Dj Groma");
+        // Ponemos el nombre artístico guardado en la sesión (o "Artista" si aún no cargó)
+        Cliente cliente = SesionManager.getCliente();
+        if (cliente != null && cliente.nombre_artistico != null && !cliente.nombre_artistico.isEmpty()) {
+            tvSaludoNombre.setText(cliente.nombre_artistico);
+        } else {
+            tvSaludoNombre.setText("Artista");
+        }
 
-        List<Servicio> listaPrueba = obtenerServiciosMaquetado();
-        tvDisponibles.setText(listaPrueba.size() + " disponibles");
+        tvDisponibles.setText("Cargando...");
 
+        // Configuramos la lista y qué ocurre al tocar una tarjeta de servicio (abre M-04)
         rvServicios.setLayoutManager(new LinearLayoutManager(requireContext()));
-        ServicioAdapter adapter = new ServicioAdapter(listaPrueba, servicio -> {
+        adapter = new ServicioAdapter(listaServicios, servicio -> {
             ServicioDetalleFragment detalle = ServicioDetalleFragment.newInstance(servicio);
             requireActivity().getSupportFragmentManager().beginTransaction()
                     .replace(R.id.contenedor, detalle)
-                    .addToBackStack(null)
+                    .addToBackStack(null) // Permite volver atrás con el botón del móvil o la flecha
                     .commit();
         });
         rvServicios.setAdapter(adapter);
+
+        // Pedimos el catálogo a la API
+        cargarServicios();
     }
 
-    private List<Servicio> obtenerServiciosMaquetado() {
-        List<Servicio> lista = new ArrayList<>();
-        lista.add(crearServicio(1, "Freestyle exprés", "Algo rápido y al lío", 30, 12.0));
-        lista.add(crearServicio(2, "Batalla grabada", "Dos micros, vídeo y audio", 60, 25.0));
-        lista.add(crearServicio(3, "Grabación de tema", "Con mezcla básica", 120, 45.0));
-        lista.add(crearServicio(4, "Sesión para EP", "De 3 a 5 temas", 300, 100.0));
-        return lista;
+    /** Llama a GET /api/servicios y rellena el RecyclerView. */
+    private void cargarServicios() {
+        llamadaServicios = ApiClient.api().servicios();
+        llamadaServicios.enqueue(new ApiCallback<List<Servicio>>() {
+            @Override
+            public void onOk(List<Servicio> datos) {
+                if (!isAdded()) return; // Evita fallos si el usuario ya salió de esta pantalla
+                listaServicios.clear();
+                if (datos != null) {
+                    listaServicios.addAll(datos);
+                }
+                tvDisponibles.setText(listaServicios.size() + " disponibles");
+                adapter.notifyDataSetChanged();
+            }
+
+            @Override
+            public void onError(ApiError error) {
+                if (!isAdded()) return;
+                tvDisponibles.setText("0 disponibles");
+                // Si no hay internet o la API está caída, abre M-99 automáticamente
+                if (!SinConexionFragment.abrirSiHaceFalta(InicioFragment.this, error)) {
+                    Toast.makeText(requireContext(), error.detail, Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
     }
 
-    private Servicio crearServicio(int id, String nombre, String descripcion, int duracionMin, double precio) {
-        Servicio s = new Servicio();
-        s.id_servicio = id;
-        s.nombre = nombre;
-        s.descripcion = descripcion;
-        s.duracion_min = duracionMin;
-        s.precio = precio;
-        s.activo_app = true;
-        return s;
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        // Cancelamos la petición si el usuario cambia de pestaña antes de que responda
+        if (llamadaServicios != null) {
+            llamadaServicios.cancel();
+        }
     }
 }

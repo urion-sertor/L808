@@ -22,16 +22,27 @@ import com.google.android.material.card.MaterialCardView;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
-import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
 import cat.l808.app.R;
+import cat.l808.app.api.ApiCallback;
+import cat.l808.app.api.ApiClient;
+import cat.l808.app.api.ApiError;
+import cat.l808.app.model.Disponibilidad;
 import cat.l808.app.model.Franja;
+import cat.l808.app.model.Reserva;
+import cat.l808.app.model.ReservaRequest;
+import cat.l808.app.ui.comun.SinConexionFragment;
+import retrofit2.Call;
 
+/**
+ * M-05 y M-06 · Selección de día y hora libre para un servicio.
+ * Consulta la disponibilidad real en la API, muestra franjas libres/ocupadas
+ * y envía la reserva (gestionando el aviso si la hora se llena justo antes).
+ */
 public class ElegirHoraFragment extends Fragment {
 
     private static final String ARG_ID = "id_servicio";
@@ -39,16 +50,19 @@ public class ElegirHoraFragment extends Fragment {
     private static final String ARG_DURACION = "duracion_min";
     private static final String ARG_PRECIO = "precio";
 
+    // Datos del servicio elegido en M-04
     private int idServicio;
     private String nombreServicio;
     private int duracionMin;
     private double precioServicio;
 
+    // Estado de la selección actual
     private List<LocalDate> diasApertura;
     private int diaSeleccionadoPos = 0;
-    private List<Franja> franjasActuales = new ArrayList<>();
-    private int franjaSeleccionadaPos = -1;
+    private final List<Franja> franjasActuales = new ArrayList<>();
+    private int franjaSeleccionadaPos = -1; // -1 significa que aún no hay hora marcada
 
+    // Vistas de la pantalla
     private TextView tvTituloHorasLibres;
     private TextView tvResumenTuSesion;
     private LinearLayout layoutResumenSesion;
@@ -56,6 +70,9 @@ public class ElegirHoraFragment extends Fragment {
     private MaterialCardView cardError;
     private TextView tvMensajeError;
     private FranjaAdapter franjaAdapter;
+
+    private Call<Disponibilidad> llamadaDisponibilidad;
+    private Call<Reserva> llamadaReservar;
 
     public static ElegirHoraFragment newInstance(int idServicio, String nombre, int duracionMin, double precio) {
         ElegirHoraFragment fragment = new ElegirHoraFragment();
@@ -102,17 +119,18 @@ public class ElegirHoraFragment extends Fragment {
 
         btnVolver.setOnClickListener(v -> requireActivity().getSupportFragmentManager().popBackStack());
 
+        // 1. Carrusel horizontal con los próximos 7 días abiertos (de lunes a sábado)
         diasApertura = generarProximos7DiasApertura();
         rvDias.setLayoutManager(new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
         DiaAdapter diaAdapter = new DiaAdapter(diasApertura, pos -> {
             diaSeleccionadoPos = pos;
             franjaSeleccionadaPos = -1;
-            cardError.setVisibility(View.GONE);
             actualizarEstadoSeleccion();
-            cargarFranjasMaquetado(diasApertura.get(pos));
+            cargarDisponibilidad(diasApertura.get(pos), true);
         });
         rvDias.setAdapter(diaAdapter);
 
+        // 2. Cuadrícula de 3 columnas con las horas del día seleccionado
         rvFranjas.setLayoutManager(new GridLayoutManager(requireContext(), 3));
         franjaAdapter = new FranjaAdapter(franjasActuales, pos -> {
             franjaSeleccionadaPos = pos;
@@ -121,50 +139,116 @@ public class ElegirHoraFragment extends Fragment {
         });
         rvFranjas.setAdapter(franjaAdapter);
 
-        cargarFranjasMaquetado(diasApertura.get(0));
+        // Cargamos por defecto las horas del primer día disponible
+        cargarDisponibilidad(diasApertura.get(0), true);
 
-        btnConfirmar.setOnClickListener(v -> {
-            if (franjaSeleccionadaPos < 0) return;
-            Franja elegida = franjasActuales.get(franjaSeleccionadaPos);
-            String horaElegida = extraerHora(elegida.inicio);
-
-            if ("01:00".equals(horaElegida)) {
-                elegida.libre = false;
-                franjaSeleccionadaPos = -1;
-                franjaAdapter.notifyDataSetChanged();
-                actualizarEstadoSeleccion();
-                tvMensajeError.setText("Estudio lleno. A las 01:00 la cabina ya está reservada. Elige otra hora.");
-                cardError.setVisibility(View.VISIBLE);
-                return;
-            }
-
-            Toast.makeText(requireContext(), "Reserva confirmada (M-07): " + horaElegida, Toast.LENGTH_SHORT).show();
-        });
+        // 3. Botón inferior para enviar la reserva a la API
+        btnConfirmar.setOnClickListener(v -> confirmarReserva());
     }
 
-    private void cargarFranjasMaquetado(LocalDate fecha) {
+    /**
+     * Pide a GET /api/reservas/disponibilidad las horas libres y ocupadas de una fecha.
+     * @param ocultarError false cuando recargamos tras un error 409 para no borrar el aviso rojo.
+     */
+    private void cargarDisponibilidad(LocalDate fecha, boolean ocultarError) {
+        if (ocultarError) {
+            cardError.setVisibility(View.GONE);
+        }
+
+        // Actualiza el subtítulo (ej. "Horas libres · Sábado 12")
         Locale es = new Locale("es", "ES");
         String diaNombre = fecha.getDayOfWeek().getDisplayName(TextStyle.FULL, es);
         diaNombre = diaNombre.substring(0, 1).toUpperCase(es) + diaNombre.substring(1);
         tvTituloHorasLibres.setText("Horas libres · " + diaNombre + " " + fecha.getDayOfMonth());
 
-        franjasActuales.clear();
-        String[] horas = {"19:00", "20:00", "21:00", "22:00", "23:00", "00:00", "01:00", "02:00", "03:00"};
-        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("HH:mm");
-
-        for (String h : horas) {
-            LocalTime inicio = LocalTime.parse(h, fmt);
-            LocalTime fin = inicio.plusMinutes(duracionMin);
-
-            Franja f = new Franja();
-            f.inicio = fecha + "T" + h + ":00";
-            f.fin = fecha + "T" + fin.format(fmt) + ":00";
-            f.libre = !h.equals("21:00") && !h.equals("00:00");
-            franjasActuales.add(f);
+        // Si había una consulta anterior en curso al cambiar rápido de día, la cancelamos
+        if (llamadaDisponibilidad != null) {
+            llamadaDisponibilidad.cancel();
         }
-        franjaAdapter.notifyDataSetChanged();
+
+        llamadaDisponibilidad = ApiClient.api().disponibilidad(fecha.toString(), idServicio);
+        llamadaDisponibilidad.enqueue(new ApiCallback<Disponibilidad>() {
+            @Override
+            public void onOk(Disponibilidad disp) {
+                if (!isAdded() || disp == null) return;
+                franjasActuales.clear();
+                franjaSeleccionadaPos = -1;
+                actualizarEstadoSeleccion();
+
+                // Si ese día es festivo o cerrado en el estudio, mostramos el motivo
+                if (disp.cerrado) {
+                    franjaAdapter.notifyDataSetChanged();
+                    String motivo = (disp.motivo != null && !disp.motivo.isEmpty())
+                            ? ": " + disp.motivo
+                            : " este día.";
+                    tvMensajeError.setText("Estudio cerrado" + motivo);
+                    cardError.setVisibility(View.VISIBLE);
+                    return;
+                }
+
+                if (disp.franjas != null) {
+                    franjasActuales.addAll(disp.franjas);
+                }
+                franjaAdapter.notifyDataSetChanged();
+            }
+
+            @Override
+            public void onError(ApiError error) {
+                if (!isAdded()) return;
+                if (!SinConexionFragment.abrirSiHaceFalta(ElegirHoraFragment.this, error)) {
+                    tvMensajeError.setText(error.detail);
+                    cardError.setVisibility(View.VISIBLE);
+                }
+            }
+        });
     }
 
+    /** Envía POST /api/reservas con el servicio y la hora elegida. */
+    private void confirmarReserva() {
+        if (franjaSeleccionadaPos < 0 || franjaSeleccionadaPos >= franjasActuales.size()) return;
+
+        Franja elegida = franjasActuales.get(franjaSeleccionadaPos);
+        // Bloqueamos el botón mientras responde el servidor para evitar dobles reservas
+        btnConfirmar.setEnabled(false);
+        btnConfirmar.setAlpha(0.6f);
+
+        llamadaReservar = ApiClient.api().reservar(new ReservaRequest(idServicio, elegida.inicio));
+        llamadaReservar.enqueue(new ApiCallback<Reserva>() {
+            @Override
+            public void onOk(Reserva reserva) {
+                if (!isAdded()) return;
+                // TODO M-07: sustituir por navegación a ReservaConfirmadaFragment.newInstance(reserva)
+                Toast.makeText(requireContext(),
+                        "Reserva confirmada: " + reserva.codigo_reserva,
+                        Toast.LENGTH_LONG).show();
+                requireActivity().getSupportFragmentManager().popBackStack();
+            }
+
+            @Override
+            public void onError(ApiError error) {
+                if (!isAdded()) return;
+                btnConfirmar.setEnabled(true);
+                btnConfirmar.setAlpha(1.0f);
+
+                if (SinConexionFragment.abrirSiHaceFalta(ElegirHoraFragment.this, error)) {
+                    return;
+                }
+
+                // M-06: Si otro cliente reservó esa hora antes (HTTP 409), enseñamos el error
+                // y recargamos las franjas para marcarla como ocupada
+                tvMensajeError.setText(error.detail);
+                cardError.setVisibility(View.VISIBLE);
+
+                elegida.libre = false;
+                franjaSeleccionadaPos = -1;
+                franjaAdapter.notifyDataSetChanged();
+                actualizarEstadoSeleccion();
+                cargarDisponibilidad(diasApertura.get(diaSeleccionadoPos), false);
+            }
+        });
+    }
+
+    /** Actualiza el resumen inferior ("Tu sesión") y activa/desactiva el botón Confirmar. */
     private void actualizarEstadoSeleccion() {
         if (franjaSeleccionadaPos >= 0 && franjaSeleccionadaPos < franjasActuales.size()) {
             LocalDate fecha = diasApertura.get(diaSeleccionadoPos);
@@ -173,7 +257,11 @@ public class ElegirHoraFragment extends Fragment {
             String diaCorto = fecha.getDayOfWeek().getDisplayName(TextStyle.SHORT, es);
             diaCorto = diaCorto.substring(0, 1).toUpperCase(es) + diaCorto.substring(1).replace(".", "");
 
-            tvResumenTuSesion.setText(diaCorto + " " + fecha.getDayOfMonth() + " · " + extraerHora(f.inicio) + " – " + extraerHora(f.fin));
+            String tramo = (f.fin != null && !f.fin.isEmpty())
+                    ? extraerHora(f.inicio) + " – " + extraerHora(f.fin)
+                    : extraerHora(f.inicio);
+
+            tvResumenTuSesion.setText(diaCorto + " " + fecha.getDayOfMonth() + " · " + tramo);
             layoutResumenSesion.setVisibility(View.VISIBLE);
             btnConfirmar.setEnabled(true);
             btnConfirmar.setAlpha(1.0f);
@@ -184,14 +272,19 @@ public class ElegirHoraFragment extends Fragment {
         }
     }
 
+    /** Extrae "HH:mm" tanto si la API manda "2026-11-14T01:00:00" como si manda "01:00". */
     private String extraerHora(String valor) {
         if (valor == null) return "";
         if (valor.contains("T") && valor.length() >= 16) {
             return valor.substring(11, 16);
         }
+        if (valor.length() >= 5) {
+            return valor.substring(0, 5);
+        }
         return valor;
     }
 
+    /** Genera los próximos 7 días naturales saltándose los domingos (estudio cerrado). */
     private List<LocalDate> generarProximos7DiasApertura() {
         List<LocalDate> lista = new ArrayList<>();
         LocalDate cursor = LocalDate.now();
@@ -217,6 +310,14 @@ public class ElegirHoraFragment extends Fragment {
         return m == 0 ? h + " h" : h + " h " + m + " min";
     }
 
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        if (llamadaDisponibilidad != null) llamadaDisponibilidad.cancel();
+        if (llamadaReservar != null) llamadaReservar.cancel();
+    }
+
+    /** Adaptador para las tarjetas horizontales de selección de día. */
     private static class DiaAdapter extends RecyclerView.Adapter<DiaAdapter.DiaVH> {
         interface OnDiaClick { void onClick(int pos); }
         private final List<LocalDate> dias;
@@ -245,6 +346,7 @@ public class ElegirHoraFragment extends Fragment {
             holder.tvSemana.setText(corto);
             holder.tvNumero.setText(String.valueOf(fecha.getDayOfMonth()));
 
+            // Pinta el día seleccionado en verde y el resto en oscuro
             boolean activo = position == seleccionado;
             holder.card.setCardBackgroundColor(ContextCompat.getColor(holder.itemView.getContext(),
                     activo ? R.color.verde_principal : R.color.superficie_tarjeta));
@@ -278,6 +380,7 @@ public class ElegirHoraFragment extends Fragment {
         }
     }
 
+    /** Adaptador para la cuadrícula de horas (libres, ocupadas tachadas y seleccionada). */
     private class FranjaAdapter extends RecyclerView.Adapter<FranjaAdapter.FranjaVH> {
         interface OnFranjaClick { void onClick(int pos); }
         private final List<Franja> franjas;
@@ -301,6 +404,7 @@ public class ElegirHoraFragment extends Fragment {
             holder.tvHora.setText(extraerHora(f.inicio));
 
             if (!f.libre) {
+                // Hora ocupada: texto tachado, apagado y sin clic
                 holder.tvHora.setPaintFlags(holder.tvHora.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
                 holder.tvHora.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.texto_secundario));
                 holder.card.setCardBackgroundColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.fondo_oscuro));
@@ -308,6 +412,7 @@ public class ElegirHoraFragment extends Fragment {
                 holder.itemView.setEnabled(false);
                 holder.itemView.setAlpha(0.5f);
             } else {
+                // Hora libre: quitamos tachado y resaltamos en verde si es la elegida
                 holder.tvHora.setPaintFlags(holder.tvHora.getPaintFlags() & (~Paint.STRIKE_THRU_TEXT_FLAG));
                 holder.itemView.setEnabled(true);
                 holder.itemView.setAlpha(1.0f);
