@@ -9,9 +9,9 @@ import androidx.fragment.app.FragmentManager;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import cat.l808.app.R;
-import cat.l808.app.ui.comun.PendienteFragment;
 import cat.l808.app.ui.inicio.InicioFragment;
 import cat.l808.app.ui.perfil.PerfilFragment;
+import cat.l808.app.ui.sesiones.SesionesFragment;
 
 /**
  * Pantalla principal de la app (cuando ya se ha iniciado sesión).
@@ -61,7 +61,7 @@ public class MainActivity extends AppCompatActivity {
     /** Qué pantalla va en cada pestaña. */
     private Fragment crearPantalla(int idPestana) {
         if (idPestana == R.id.nav_sesiones) {
-            return PendienteFragment.nuevo("Mis sesiones (M-08)");
+            return new SesionesFragment();
         }
         if (idPestana == R.id.nav_perfil) {
             return new PerfilFragment();

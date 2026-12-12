@@ -7,7 +7,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -217,11 +216,11 @@ public class ElegirHoraFragment extends Fragment {
             @Override
             public void onOk(Reserva reserva) {
                 if (!isAdded()) return;
-                // TODO M-07: sustituir por navegación a ReservaConfirmadaFragment.newInstance(reserva)
-                Toast.makeText(requireContext(),
-                        "Reserva confirmada: " + reserva.codigo_reserva,
-                        Toast.LENGTH_LONG).show();
-                requireActivity().getSupportFragmentManager().popBackStack();
+                ReservaConfirmadaFragment confirmada = ReservaConfirmadaFragment.newInstance(reserva);
+                requireActivity().getSupportFragmentManager().beginTransaction()
+                        .replace(R.id.contenedor, confirmada)
+                        .addToBackStack(null)
+                        .commit();
             }
 
             @Override
