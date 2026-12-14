@@ -18,17 +18,19 @@ public class ServiciosView : VistaBase
     private const int ColServicio = 24, ColDuracion = 420, ColPrecio = 540, ColVisible = 650, ColEditar = 820;
     private const int AltoFila = 66;
 
-    private readonly Panel tabla = new() { BackColor = Tema.Blanco, BorderStyle = BorderStyle.FixedSingle, AutoScroll = true };
+    private readonly Panel tabla = new() { BackColor = Tema.Tarjeta, AutoScroll = true };
     private readonly Label lblMensaje = Tema.TextoError();
     private readonly Button btnNuevo = Tema.BotonPrincipal("Nuevo servicio");
 
     public ServiciosView()
     {
+        Tema.Bordear(tabla);
+        Tema.BarrasOscuras(tabla);
         var lblTitulo = new Label
         {
             Text = "Servicios",
             Font = Tema.Titulo(20f),
-            ForeColor = Tema.Negro,
+            ForeColor = Tema.TextoClaro,
             AutoSize = true,
             Location = new Point(40, 32),
         };
@@ -80,12 +82,12 @@ public class ServiciosView : VistaBase
         tabla.Controls.Clear();   // (también quita el "Cargando…": VistaBase lo vuelve a añadir si hace falta)
 
         // Cabecera
-        var cabecera = new Panel { Location = new Point(0, 0), Size = new Size(940, 44), BackColor = Tema.Fondo };
-        AñadirTexto(cabecera, "Servicio", ColServicio, 13, Tema.Negrita(9.5f), Tema.Gris);
-        AñadirTexto(cabecera, "Duración", ColDuracion, 13, Tema.Negrita(9.5f), Tema.Gris);
-        AñadirTexto(cabecera, "Precio", ColPrecio, 13, Tema.Negrita(9.5f), Tema.Gris);
-        AñadirTexto(cabecera, "Visible en la app", ColVisible, 13, Tema.Negrita(9.5f), Tema.Gris);
-        AñadirTexto(cabecera, "Editar", ColEditar, 13, Tema.Negrita(9.5f), Tema.Gris);
+        var cabecera = new Panel { Location = new Point(0, 0), Size = new Size(940, 44), BackColor = Tema.FondoCampo };
+        AñadirTexto(cabecera, "Servicio", ColServicio, 13, Tema.Negrita(9.5f), Tema.TextoSecundario);
+        AñadirTexto(cabecera, "Duración", ColDuracion, 13, Tema.Negrita(9.5f), Tema.TextoSecundario);
+        AñadirTexto(cabecera, "Precio", ColPrecio, 13, Tema.Negrita(9.5f), Tema.TextoSecundario);
+        AñadirTexto(cabecera, "Visible en la app", ColVisible, 13, Tema.Negrita(9.5f), Tema.TextoSecundario);
+        AñadirTexto(cabecera, "Editar", ColEditar, 13, Tema.Negrita(9.5f), Tema.TextoSecundario);
         tabla.Controls.Add(cabecera);
 
         var y = 44;
@@ -105,22 +107,22 @@ public class ServiciosView : VistaBase
 
     private Panel CrearFila(Servicio servicio, int y)
     {
-        var fila = new Panel { Location = new Point(0, y), Size = new Size(940, AltoFila), BackColor = Tema.Blanco };
+        var fila = new Panel { Location = new Point(0, y), Size = new Size(940, AltoFila), BackColor = Tema.Tarjeta };
         fila.Paint += (_, e) =>
         {
-            using var linea = new Pen(Tema.GrisClaro);
+            using var linea = new Pen(Tema.Borde);
             e.Graphics.DrawLine(linea, 0, AltoFila - 1, fila.Width, AltoFila - 1);
         };
 
         // Nombre en negrita y descripción debajo, en gris (como en el Figma)
-        AñadirTexto(fila, servicio.Nombre, ColServicio, 12, Tema.Negrita(10.5f), Tema.Negro);
-        var descripcion = AñadirTexto(fila, servicio.Descripcion, ColServicio, 34, Tema.Texto(9.5f), Tema.Gris);
+        AñadirTexto(fila, servicio.Nombre, ColServicio, 12, Tema.Negrita(10.5f), Tema.TextoClaro);
+        var descripcion = AñadirTexto(fila, servicio.Descripcion, ColServicio, 34, Tema.Texto(9.5f), Tema.TextoSecundario);
         descripcion.AutoSize = false;
         descripcion.AutoEllipsis = true;
         descripcion.Size = new Size(ColDuracion - ColServicio - 20, 20);
 
-        AñadirTexto(fila, Formatos.Duracion(servicio.DuracionMin), ColDuracion, 22, Tema.Texto(10.5f), Tema.Negro);
-        AñadirTexto(fila, Formatos.Precio(servicio.Precio), ColPrecio, 22, Tema.Texto(10.5f), Tema.Negro);
+        AñadirTexto(fila, Formatos.Duracion(servicio.DuracionMin), ColDuracion, 22, Tema.Texto(10.5f), Tema.TextoClaro);
+        AñadirTexto(fila, Formatos.Precio(servicio.Precio), ColPrecio, 22, Tema.Texto(10.5f), Tema.TextoClaro);
 
         // CA2: interruptor Activo / Desactivado
         var interruptor = new CheckBox
@@ -183,8 +185,8 @@ public class ServiciosView : VistaBase
     private static void PintarInterruptor(CheckBox interruptor)
     {
         interruptor.Text = interruptor.Checked ? "Activo" : "Desactivado";
-        interruptor.BackColor = interruptor.Checked ? Tema.Verde : Tema.GrisClaro;
-        interruptor.ForeColor = interruptor.Checked ? Tema.Negro : Tema.Gris;
+        interruptor.BackColor = interruptor.Checked ? Tema.Verde : Tema.Borde;
+        interruptor.ForeColor = interruptor.Checked ? Tema.TextoSobreVerde : Tema.TextoSecundario;
         interruptor.FlatAppearance.CheckedBackColor = Tema.Verde;
         interruptor.FlatAppearance.MouseOverBackColor = interruptor.BackColor;
     }

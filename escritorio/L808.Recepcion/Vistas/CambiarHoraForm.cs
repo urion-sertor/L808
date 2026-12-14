@@ -18,7 +18,7 @@ public class CambiarHoraForm : Form
     private bool _cambiandoFecha;
     private bool _guardando;
 
-    private readonly DateTimePicker dtpFecha = new()
+    private readonly SelectorFecha dtpFecha = new()
     {
         Format = DateTimePickerFormat.Short,
         Font = Tema.Texto(10.5f),
@@ -28,7 +28,7 @@ public class CambiarHoraForm : Form
     {
         AutoSize = false,
         Font = Tema.Texto(10f),
-        ForeColor = Tema.Gris,
+        ForeColor = Tema.TextoSecundario,
         TextAlign = ContentAlignment.MiddleCenter,
         Dock = DockStyle.Fill,
         Visible = false,
@@ -36,8 +36,7 @@ public class CambiarHoraForm : Form
     private readonly FlowLayoutPanel panelHoras = new()
     {
         AutoScroll = true,
-        BackColor = Tema.Fondo,
-        BorderStyle = BorderStyle.FixedSingle,
+        BackColor = Tema.Tarjeta,
         Padding = new Padding(10),
     };
     private readonly Label lblError = new()
@@ -64,8 +63,10 @@ public class CambiarHoraForm : Form
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
         MinimizeBox = false;
-        BackColor = Tema.Blanco;
+        BackColor = Tema.Fondo;
+        ForeColor = Tema.TextoClaro;
         Font = Tema.Texto();
+        Tema.BarraTituloOscura(this);
         CancelButton = btnCancelar;
 
         ConstruirContenido();
@@ -81,7 +82,7 @@ public class CambiarHoraForm : Form
         {
             Text = "Cambiar hora de la sesión",
             Font = Tema.Titulo(16f),
-            ForeColor = Tema.Negro,
+            ForeColor = Tema.TextoClaro,
             AutoSize = true,
             Location = new Point(x, y),
         };
@@ -91,7 +92,7 @@ public class CambiarHoraForm : Form
         {
             Text = $"{_reserva.Servicio.Nombre} · {_reserva.Cliente.NombreArtistico} · {Formatos.Franja(_reserva.Inicio, _reserva.Fin)}",
             Font = Tema.Negrita(10f),
-            ForeColor = Tema.VerdeOscuro,
+            ForeColor = Tema.Verde,
             BackColor = Tema.Fondo,
             AutoSize = false,
             TextAlign = ContentAlignment.MiddleLeft,
@@ -122,6 +123,8 @@ public class CambiarHoraForm : Form
         y += 24;
 
         panelHoras.SetBounds(x, y, ancho, 175);
+        Tema.Bordear(panelHoras);
+        Tema.BarrasOscuras(panelHoras);
         panelHoras.Controls.Add(lblEstadoHoras);
         y += 185;
 
@@ -224,16 +227,12 @@ public class CambiarHoraForm : Form
                 Text = Formatos.Hora(franja.Inicio),
                 Size = new Size(76, 36),
                 Margin = new Padding(4),
-                FlatStyle = FlatStyle.Flat,
                 Font = Tema.Negrita(9.5f),
                 Tag = franja.Inicio,
                 Enabled = franja.Libre,
                 Cursor = franja.Libre ? Cursors.Hand : Cursors.Default,
-                BackColor = franja.Libre ? Tema.Blanco : Tema.GrisClaro,
-                ForeColor = franja.Libre ? Tema.Negro : Tema.Gris,
-                UseVisualStyleBackColor = false,
             };
-            boton.FlatAppearance.BorderColor = Tema.GrisClaro;
+            Tema.PrepararFranja(boton);
             boton.Click += (_, _) => SeleccionarHora(franja.Inicio);
             panelHoras.Controls.Add(boton);
         }
@@ -249,8 +248,7 @@ public class CambiarHoraForm : Form
         foreach (var boton in panelHoras.Controls.OfType<Button>())
         {
             var esActual = boton.Tag is DateTime dt && dt == inicio;
-            boton.BackColor = !boton.Enabled ? Tema.GrisClaro : (esActual ? Tema.Verde : Tema.Blanco);
-            boton.FlatAppearance.BorderColor = esActual ? Tema.Negro : Tema.GrisClaro;
+            Tema.MarcarFranja(boton, esActual);
         }
     }
 

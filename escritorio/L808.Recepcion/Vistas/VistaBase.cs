@@ -35,7 +35,7 @@ public class VistaBase : UserControl
         Dock = DockStyle.Fill,
         TextAlign = ContentAlignment.MiddleCenter,
         Font = Util.Tema.Texto(11f),
-        ForeColor = Util.Tema.Gris,
+        ForeColor = Util.Tema.TextoSecundario,
         BackColor = Color.Transparent,
         Visible = false,
     };
@@ -53,6 +53,7 @@ public class VistaBase : UserControl
     {
         Dock = DockStyle.Fill;
         BackColor = Util.Tema.Fondo;
+        ForeColor = Util.Tema.TextoClaro;   // por defecto, texto claro en todo lo que va dentro
         Font = Util.Tema.Texto();
         DoubleBuffered = true;
     }
@@ -68,11 +69,11 @@ public class VistaBase : UserControl
 
     /// <summary>Muestra el estado de carga en el contenedor de estado.</summary>
     protected void MostrarCargando(string texto = "Cargando…") =>
-        MostrarEstado(texto, Util.Tema.Gris, Util.Tema.Texto(11f));
+        MostrarEstado(texto, Util.Tema.TextoSecundario, Util.Tema.Texto(11f));
 
     /// <summary>Muestra el estado vacío cuando la lista no tiene elementos.</summary>
     protected void MostrarVacio(string texto) =>
-        MostrarEstado(texto, Util.Tema.Gris, Util.Tema.Texto(10.5f));
+        MostrarEstado(texto, Util.Tema.TextoSecundario, Util.Tema.Texto(10.5f));
 
     /// <summary>Oculta el indicador de estado (cargando / vacío).</summary>
     protected void OcultarEstado()

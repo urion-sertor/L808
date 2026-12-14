@@ -18,11 +18,11 @@ public class HorarioView : VistaBase
     private const int ColFecha = 24, ColMotivo = 220, ColPor = 520, ColAbrir = 700;
     private const int AltoFila = 52;
 
-    private readonly Panel tabla = new() { BackColor = Tema.Blanco, BorderStyle = BorderStyle.FixedSingle, AutoScroll = true };
-    private readonly Panel filas = new() { BackColor = Tema.Blanco };
+    private readonly Panel tabla = new() { BackColor = Tema.Tarjeta, AutoScroll = true };
+    private readonly Panel filas = new() { BackColor = Tema.Tarjeta };
     private readonly Label lblMensajeTabla = Tema.TextoError();
 
-    private readonly DateTimePicker dtpFecha = new()
+    private readonly SelectorFecha dtpFecha = new()
     {
         Format = DateTimePickerFormat.Custom,
         CustomFormat = "dddd, dd/MM/yyyy",
@@ -36,16 +36,19 @@ public class HorarioView : VistaBase
     public HorarioView()
     {
         AutoScroll = true;
+        Tema.BarrasOscuras(this);
+        Tema.Bordear(tabla);
+        Tema.BarrasOscuras(tabla);
         const int x = 40;
 
         var lblTitulo = new Label
         {
-            Text = "Horario y festivos", Font = Tema.Titulo(20f), ForeColor = Tema.Negro,
+            Text = "Horario y festivos", Font = Tema.Titulo(20f), ForeColor = Tema.TextoClaro,
             AutoSize = true, Location = new Point(x, 32),
         };
 
         // ---- CA1: horario fijo
-        var horario = new Panel { Location = new Point(x, 84), Size = new Size(820, 64), BackColor = Tema.Negro };
+        var horario = new Panel { Location = new Point(x, 84), Size = new Size(820, 64), BackColor = Tema.Tarjeta };
         horario.Controls.Add(new Label
         {
             Text = "Lunes a sábado · 19:00 – 04:00", Font = Tema.Negrita(12f), ForeColor = Tema.Verde,
@@ -54,13 +57,13 @@ public class HorarioView : VistaBase
         horario.Controls.Add(new Label
         {
             Text = "Domingos cerrado. El horario es fijo; aquí se cierran noches concretas (festivos, vacaciones…).",
-            Font = Tema.Texto(9.5f), ForeColor = Tema.GrisBarra, AutoSize = true, Location = new Point(20, 38),
+            Font = Tema.Texto(9.5f), ForeColor = Tema.TextoSecundario, AutoSize = true, Location = new Point(20, 38),
         });
 
         // ---- CA3: formulario "Cerrar un día"
         var lblForm = new Label
         {
-            Text = "Cerrar un día", Font = Tema.Titulo(13f), ForeColor = Tema.Negro,
+            Text = "Cerrar un día", Font = Tema.Titulo(13f), ForeColor = Tema.TextoClaro,
             AutoSize = true, Location = new Point(x, 170),
         };
         var lblFecha = Tema.Etiqueta("Fecha (la noche)");
@@ -83,7 +86,7 @@ public class HorarioView : VistaBase
         // ---- CA2: tabla de días cerrados
         var lblTabla = new Label
         {
-            Text = "Próximos días cerrados", Font = Tema.Titulo(13f), ForeColor = Tema.Negro,
+            Text = "Próximos días cerrados", Font = Tema.Titulo(13f), ForeColor = Tema.TextoClaro,
             AutoSize = true, Location = new Point(x, 336),
         };
         lblMensajeTabla.SetBounds(x, 366, 820, 22);
@@ -120,11 +123,11 @@ public class HorarioView : VistaBase
 
     private static Panel CrearCabecera()
     {
-        var cabecera = new Panel { Location = new Point(0, 0), Size = new Size(818, 44), BackColor = Tema.Fondo };
+        var cabecera = new Panel { Location = new Point(0, 0), Size = new Size(818, 44), BackColor = Tema.FondoCampo };
         foreach (var (texto, x) in new[] { ("Fecha", ColFecha), ("Motivo", ColMotivo), ("Cerrado por", ColPor), ("", ColAbrir) })
             cabecera.Controls.Add(new Label
             {
-                Text = texto, Font = Tema.Negrita(9.5f), ForeColor = Tema.Gris, AutoSize = true, Location = new Point(x, 13),
+                Text = texto, Font = Tema.Negrita(9.5f), ForeColor = Tema.TextoSecundario, AutoSize = true, Location = new Point(x, 13),
             });
         return cabecera;
     }
@@ -154,19 +157,19 @@ public class HorarioView : VistaBase
 
     private Panel CrearFila(DiaCerrado dia, int y)
     {
-        var fila = new Panel { Location = new Point(0, y), Size = new Size(818, AltoFila), BackColor = Tema.Blanco };
+        var fila = new Panel { Location = new Point(0, y), Size = new Size(818, AltoFila), BackColor = Tema.Tarjeta };
         fila.Paint += (_, e) =>
         {
-            using var linea = new Pen(Tema.GrisClaro);
+            using var linea = new Pen(Tema.Borde);
             e.Graphics.DrawLine(linea, 0, AltoFila - 1, fila.Width, AltoFila - 1);
         };
 
-        Texto(fila, $"{Formatos.FechaCorta(dia.Fecha)}/{dia.Fecha:yyyy}", ColFecha, Tema.Negrita(10.5f), Tema.Negro);
-        var motivo = Texto(fila, dia.Motivo, ColMotivo, Tema.Texto(10.5f), Tema.Negro);
+        Texto(fila, $"{Formatos.FechaCorta(dia.Fecha)}/{dia.Fecha:yyyy}", ColFecha, Tema.Negrita(10.5f), Tema.TextoClaro);
+        var motivo = Texto(fila, dia.Motivo, ColMotivo, Tema.Texto(10.5f), Tema.TextoClaro);
         motivo.AutoSize = false;
         motivo.AutoEllipsis = true;
         motivo.Size = new Size(ColPor - ColMotivo - 16, 22);
-        Texto(fila, dia.CerradoPor.Nombre, ColPor, Tema.Texto(10f), Tema.Gris);
+        Texto(fila, dia.CerradoPor.Nombre, ColPor, Tema.Texto(10f), Tema.TextoSecundario);
 
         var btnAbrir = Tema.BotonSecundario("Abrir");
         btnAbrir.SetBounds(ColAbrir, 10, 90, 32);
@@ -189,7 +192,7 @@ public class HorarioView : VistaBase
     {
         lblMensajeForm.Text = "";
         errMotivo.Text = "";
-        txtMotivo.BackColor = Tema.Blanco;
+        txtMotivo.BackColor = Tema.FondoCampo;
 
         btnCerrar.Enabled = false;
         btnCerrar.Text = "Cerrando…";
@@ -198,7 +201,7 @@ public class HorarioView : VistaBase
             var fecha = DateOnly.FromDateTime(dtpFecha.Value);
             await ApiClient.Instancia.CerrarDiaAsync(fecha, txtMotivo.Text.Trim());
             txtMotivo.Clear();
-            lblMensajeForm.ForeColor = Tema.VerdeOscuro;
+            lblMensajeForm.ForeColor = Tema.Verde;
             lblMensajeForm.Text = $"Cerrado: {Formatos.FechaLarga(fecha)}. Ya no se puede reservar esa noche.";
             await CargarAsync();
         }

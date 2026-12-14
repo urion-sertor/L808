@@ -29,12 +29,12 @@ public class AgendaView : VistaBase
     private readonly Label lblTitulo = new()
     {
         Font = Tema.Titulo(20f),
-        ForeColor = Tema.Negro,
+        ForeColor = Tema.TextoClaro,
         AutoSize = true,
         Location = new Point(40, 28),
     };
     private readonly Button btnDiaAnterior = Tema.BotonSecundario("◀");
-    private readonly DateTimePicker dtpFecha = new()
+    private readonly SelectorFecha dtpFecha = new()
     {
         Format = DateTimePickerFormat.Short,
         Font = Tema.Texto(10f),
@@ -49,17 +49,16 @@ public class AgendaView : VistaBase
     private readonly Panel panelPrincipal = new() { BackColor = Color.Transparent };
     private readonly Panel panelRejillaContenedor = new()
     {
-        BackColor = Tema.Blanco,
-        BorderStyle = BorderStyle.FixedSingle,
+        BackColor = Tema.Tarjeta,
         AutoScroll = true,
     };
-    private readonly PanelDobleBuffer lienzoRejilla = new() { BackColor = Tema.Blanco };
+    private readonly PanelDobleBuffer lienzoRejilla = new() { BackColor = Tema.Tarjeta };
     private readonly Label lblVacioRejilla = new()
     {
         AutoSize = false,
         TextAlign = ContentAlignment.MiddleCenter,
         Font = Tema.Texto(11f),
-        ForeColor = Tema.Gris,
+        ForeColor = Tema.TextoSecundario,
         BackColor = Color.Transparent,
         Visible = false,
     };
@@ -67,19 +66,18 @@ public class AgendaView : VistaBase
     // Panel de detalle
     private readonly Panel panelDetalle = new()
     {
-        BackColor = Tema.Blanco,
-        BorderStyle = BorderStyle.FixedSingle,
+        BackColor = Tema.Tarjeta,
     };
     private readonly Label lblDetallePlaceholder = new()
     {
         Text = "Selecciona una reserva de la agenda para ver su detalle.",
         Font = Tema.Texto(10f),
-        ForeColor = Tema.Gris,
+        ForeColor = Tema.TextoSecundario,
         AutoSize = false,
         TextAlign = ContentAlignment.MiddleCenter,
         Dock = DockStyle.Fill,
     };
-    private readonly Panel panelDetalleContenido = new() { Dock = DockStyle.Fill, BackColor = Tema.Blanco, AutoScroll = true, Visible = false };
+    private readonly Panel panelDetalleContenido = new() { Dock = DockStyle.Fill, BackColor = Tema.Tarjeta, AutoScroll = true, Visible = false };
     private readonly Label lblEstadoBadge = new()
     {
         AutoSize = false,
@@ -87,13 +85,13 @@ public class AgendaView : VistaBase
         TextAlign = ContentAlignment.MiddleCenter,
         Font = Tema.Negrita(9f),
     };
-    private readonly Label lblDetalleServicio = new() { Font = Tema.Titulo(14f), ForeColor = Tema.Negro, AutoSize = false };
-    private readonly Label lblDetalleCliente = new() { Font = Tema.Negrita(11f), ForeColor = Tema.Negro, AutoSize = true };
-    private readonly Label lblDetalleTelefono = new() { Font = Tema.Texto(10f), ForeColor = Tema.Gris, AutoSize = true };
-    private readonly Label lblDetalleHora = new() { Font = Tema.Negrita(10f), ForeColor = Tema.Negro, AutoSize = true };
-    private readonly Label lblDetalleCodigo = new() { Font = Tema.Texto(10f), ForeColor = Tema.Negro, AutoSize = true };
-    private readonly Label lblDetallePrecio = new() { Font = Tema.Negrita(10.5f), ForeColor = Tema.VerdeOscuro, AutoSize = true };
-    private readonly Label lblDetalleRegistradaPor = new() { Font = Tema.Texto(10f), ForeColor = Tema.Negro, AutoSize = true };
+    private readonly Label lblDetalleServicio = new() { Font = Tema.Titulo(14f), ForeColor = Tema.TextoClaro, AutoSize = false };
+    private readonly Label lblDetalleCliente = new() { Font = Tema.Negrita(11f), ForeColor = Tema.TextoClaro, AutoSize = true };
+    private readonly Label lblDetalleTelefono = new() { Font = Tema.Texto(10f), ForeColor = Tema.TextoSecundario, AutoSize = true };
+    private readonly Label lblDetalleHora = new() { Font = Tema.Negrita(10f), ForeColor = Tema.TextoClaro, AutoSize = true };
+    private readonly Label lblDetalleCodigo = new() { Font = Tema.Texto(10f), ForeColor = Tema.TextoClaro, AutoSize = true };
+    private readonly Label lblDetallePrecio = new() { Font = Tema.Negrita(10.5f), ForeColor = Tema.Verde, AutoSize = true };
+    private readonly Label lblDetalleRegistradaPor = new() { Font = Tema.Texto(10f), ForeColor = Tema.TextoClaro, AutoSize = true };
     private readonly Label lblDetalleError = Tema.TextoError();
     private readonly Button btnCambiarHora = Tema.BotonSecundario("Cambiar hora");
     private readonly Button btnMarcarRealizada = Tema.BotonPrincipal("Marcar como realizada");
@@ -105,6 +103,10 @@ public class AgendaView : VistaBase
     {
         _fecha = fechaInicial;
         ContenedorEstado = panelRejillaContenedor;
+        Tema.Bordear(panelRejillaContenedor);
+        Tema.Bordear(panelDetalle);
+        Tema.BarrasOscuras(panelRejillaContenedor);
+        Tema.BarrasOscuras(panelDetalleContenido);
 
         ConstruirCabecera();
         ConstruirCuerpo();
@@ -194,7 +196,7 @@ public class AgendaView : VistaBase
         {
             Text = "Detalle de la sesión",
             Font = Tema.Negrita(10f),
-            ForeColor = Tema.Gris,
+            ForeColor = Tema.TextoSecundario,
             AutoSize = true,
             Location = new Point(x, y),
         };
@@ -243,7 +245,7 @@ public class AgendaView : VistaBase
         {
             Text = etiqueta,
             Font = Tema.Negrita(8.5f),
-            ForeColor = Tema.Gris,
+            ForeColor = Tema.TextoSecundario,
             AutoSize = true,
             Location = new Point(x, y),
         };
@@ -411,9 +413,9 @@ public class AgendaView : VistaBase
     private void PintarFondoRejilla(object? sender, PaintEventArgs e)
     {
         var g = e.Graphics;
-        using var lapizHora = new Pen(Tema.GrisClaro, 1);
-        using var lapizMedia = new Pen(ColorTranslator.FromHtml("#EEF1EF"), 1);
-        using var pincelHora = new SolidBrush(Tema.Gris);
+        using var lapizHora = new Pen(Tema.LineaHora, 1);   // horas en punto: la línea más visible
+        using var lapizMedia = new Pen(Tema.Borde, 1);      // medias horas: más suave
+        using var pincelHora = new SolidBrush(Tema.TextoSecundario);
         using var fuenteHora = Tema.Negrita(9f);
 
         for (var i = 0; i <= TotalHoras; i++)
@@ -488,9 +490,13 @@ public class AgendaView : VistaBase
         var esRealizada = reserva.Estado.Equals("REALIZADA", StringComparison.OrdinalIgnoreCase);
         var esSeleccionada = reserva.CodigoReserva == _codigoSeleccionado;
 
-        var fondo = esRealizada ? Tema.Fondo : ColorTranslator.FromHtml("#E7FAF4");
-        var acento = esRealizada ? Tema.GrisBarra : Tema.Verde;
-        var borde = esSeleccionada ? Tema.Negro : (esRealizada ? Tema.GrisClaro : Tema.VerdeOscuro);
+        // Reservas de la app en verde; las de teléfono o presencial en azul. Las realizadas, apagadas
+        // (oscuras, con una franja del color de su origen a la izquierda).
+        var esDeLaApp = reserva.Origen.Equals("APP", StringComparison.OrdinalIgnoreCase);
+        var colorOrigen = esDeLaApp ? Tema.Verde : Tema.Azul;
+        var fondo = esRealizada ? Tema.FondoCampo : colorOrigen;
+        var acento = esRealizada ? colorOrigen : fondo;
+        var borde = esSeleccionada ? Tema.TextoClaro : (esRealizada ? Tema.Borde : fondo);
 
         var bloque = new Panel
         {
@@ -506,7 +512,8 @@ public class AgendaView : VistaBase
             using var brochaAcento = new SolidBrush(acento);
             e.Graphics.FillRectangle(brochaAcento, 0, 0, 5, bloque.Height);
 
-            using var lapizBorde = new Pen(borde, esSeleccionada ? 2f : 1f);
+            // La seleccionada lleva un marco claro de 3 px, que se ve bien sobre el verde, el azul y el fondo oscuro
+            using var lapizBorde = new Pen(borde, esSeleccionada ? 3f : 1f) { Alignment = System.Drawing.Drawing2D.PenAlignment.Inset };
             e.Graphics.DrawRectangle(lapizBorde, 0, 0, bloque.Width - 1, bloque.Height - 1);
         };
 
@@ -516,7 +523,7 @@ public class AgendaView : VistaBase
         {
             Text = compacto ? $"{textoCabecera} — {reserva.Cliente.NombreArtistico}" : textoCabecera,
             Font = Tema.Negrita(compacto ? 8.5f : 9.5f),
-            ForeColor = esRealizada ? Tema.Gris : Tema.Negro,
+            ForeColor = esRealizada ? Tema.TextoSecundario : Tema.TextoSobreVerde,
             AutoSize = false,
             AutoEllipsis = true,
             Location = new Point(12, compacto ? 4 : 6),
@@ -534,7 +541,7 @@ public class AgendaView : VistaBase
                     ? $"{reserva.Cliente.NombreArtistico} · Realizada"
                     : reserva.Cliente.NombreArtistico,
                 Font = Tema.Texto(9f),
-                ForeColor = Tema.Gris,
+                ForeColor = esRealizada ? Tema.TextoSecundario : Tema.TextoSobreColor,
                 AutoSize = false,
                 AutoEllipsis = true,
                 Location = new Point(12, 26),
@@ -579,8 +586,8 @@ public class AgendaView : VistaBase
         var esConfirmada = reserva.Estado.Equals("CONFIRMADA", StringComparison.OrdinalIgnoreCase);
 
         lblEstadoBadge.Text = Formatos.Estado(reserva.Estado);
-        lblEstadoBadge.BackColor = esConfirmada ? Tema.Verde : Tema.GrisClaro;
-        lblEstadoBadge.ForeColor = esConfirmada ? Tema.Negro : Tema.Gris;
+        lblEstadoBadge.BackColor = esConfirmada ? Tema.Verde : Tema.Borde;
+        lblEstadoBadge.ForeColor = esConfirmada ? Tema.TextoSobreVerde : Tema.TextoSecundario;
 
         lblDetalleServicio.Text = reserva.Servicio.Nombre;
         lblDetalleCliente.Text = reserva.Cliente.NombreArtistico;

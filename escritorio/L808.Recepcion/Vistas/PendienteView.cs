@@ -15,7 +15,7 @@ public class PendienteView : VistaBase
         {
             Text = titulo,
             Font = Tema.Titulo(20f),
-            ForeColor = Tema.Negro,
+            ForeColor = Tema.TextoClaro,
             AutoSize = true,
             Location = new Point(40, 36),
         };
@@ -23,7 +23,7 @@ public class PendienteView : VistaBase
         {
             Text = "Pantalla pendiente · " + quien,
             Font = Tema.Texto(11f),
-            ForeColor = Tema.Gris,
+            ForeColor = Tema.TextoSecundario,
             AutoSize = true,
             Location = new Point(42, 84),
         };

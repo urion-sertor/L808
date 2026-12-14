@@ -32,7 +32,9 @@ public class FormPrincipal : Form
         Size = new Size(1280, 800);
         StartPosition = FormStartPosition.CenterScreen;
         BackColor = Tema.Fondo;
+        ForeColor = Tema.TextoClaro;
         Font = Tema.Texto();
+        Tema.BarraTituloOscura(this);
 
         Controls.Add(panelContenido);        // primero el Fill...
         Controls.Add(ConstruirBarraLateral()); // ...y luego el Left, para que no se solapen
@@ -137,7 +139,13 @@ public class FormPrincipal : Form
 
     private Panel ConstruirBarraLateral()
     {
-        var barra = new Panel { Dock = DockStyle.Left, Width = 230, BackColor = Tema.Negro };
+        var barra = new Panel { Dock = DockStyle.Left, Width = 230, BackColor = Tema.Tarjeta };
+        // Línea fina a la derecha que separa la barra del contenido
+        barra.Paint += (_, e) =>
+        {
+            using var linea = new Pen(Tema.Borde);
+            e.Graphics.DrawLine(linea, barra.Width - 1, 0, barra.Width - 1, barra.Height);
+        };
 
         var logo = Tema.Logo(52);
         logo.Location = new Point(24, 28);
@@ -146,13 +154,13 @@ public class FormPrincipal : Form
         {
             Text = "Recepción",
             Font = Tema.Titulo(14f),
-            ForeColor = Tema.Blanco,
+            ForeColor = Tema.TextoClaro,
             AutoSize = true,
             Location = new Point(88, 32),
         };
 
         lblTrabajador.Font = Tema.Texto(9.5f);
-        lblTrabajador.ForeColor = Tema.GrisBarra;
+        lblTrabajador.ForeColor = Tema.TextoSecundario;
         lblTrabajador.AutoSize = true;
         lblTrabajador.Location = new Point(90, 58);
 
@@ -178,7 +186,7 @@ public class FormPrincipal : Form
 
         // ---- cerrar sesión, abajo del todo
         var btnCerrar = BotonMenu("Cerrar sesión");
-        btnCerrar.ForeColor = Tema.GrisBarra;
+        btnCerrar.ForeColor = Tema.TextoSecundario;
         btnCerrar.Anchor = AnchorStyles.Left | AnchorStyles.Bottom;
         btnCerrar.Click += (_, _) =>
         {
@@ -193,20 +201,20 @@ public class FormPrincipal : Form
 
     private static Button BotonMenu(string texto)
     {
-        var b = new Button
+        var b = new BotonPlano
         {
             Text = "   " + texto,
             TextAlign = ContentAlignment.MiddleLeft,
             Size = new Size(206, 42),
             FlatStyle = FlatStyle.Flat,
-            BackColor = Tema.Negro,
-            ForeColor = Tema.Blanco,
+            BackColor = Tema.Tarjeta,
+            ForeColor = Tema.TextoClaro,
             Font = Tema.Texto(11f),
             Cursor = Cursors.Hand,
             UseVisualStyleBackColor = false,
         };
         b.FlatAppearance.BorderSize = 0;
-        b.FlatAppearance.MouseOverBackColor = ColorTranslator.FromHtml("#1C1E21");
+        b.FlatAppearance.MouseOverBackColor = Tema.FondoCampo;
         return b;
     }
 
@@ -216,10 +224,10 @@ public class FormPrincipal : Form
         foreach (var (seccion, boton) in botonesMenu)
         {
             var esActiva = seccion == activa;
-            boton.BackColor = esActiva ? Tema.Verde : Tema.Negro;
-            boton.ForeColor = esActiva ? Tema.Negro : Tema.Blanco;
+            boton.BackColor = esActiva ? Tema.Verde : Tema.Tarjeta;
+            boton.ForeColor = esActiva ? Tema.TextoSobreVerde : Tema.TextoClaro;
             boton.Font = esActiva ? Tema.Negrita(11f) : Tema.Texto(11f);
-            boton.FlatAppearance.MouseOverBackColor = esActiva ? Tema.Verde : ColorTranslator.FromHtml("#1C1E21");
+            boton.FlatAppearance.MouseOverBackColor = esActiva ? Tema.Verde : Tema.FondoCampo;
         }
     }
 }
