@@ -35,6 +35,7 @@ import cat.l808.app.model.Disponibilidad;
 import cat.l808.app.model.Franja;
 import cat.l808.app.model.Reserva;
 import cat.l808.app.model.ReservaRequest;
+import cat.l808.app.ui.comun.Navegacion;
 import cat.l808.app.ui.comun.SinConexionFragment;
 import retrofit2.Call;
 
@@ -193,10 +194,11 @@ public class ElegirHoraFragment extends Fragment {
                 // Si ese día es festivo o cerrado en el estudio, mostramos el motivo
                 if (disp.cerrado) {
                     franjaAdapter.notifyDataSetChanged();
+                    // CA6: «El estudio está cerrado ese día: Nochebuena.»
                     String motivo = (disp.motivo != null && !disp.motivo.isEmpty())
-                            ? ": " + disp.motivo
-                            : " este día.";
-                    tvMensajeError.setText("Estudio cerrado" + motivo);
+                            ? ": " + disp.motivo + "."
+                            : ".";
+                    tvMensajeError.setText("El estudio está cerrado ese día" + motivo);
                     cardError.setVisibility(View.VISIBLE);
                     return;
                 }
@@ -246,11 +248,8 @@ public class ElegirHoraFragment extends Fragment {
             @Override
             public void onOk(Reserva reserva) {
                 if (!isAdded()) return;
-                ReservaConfirmadaFragment confirmada = ReservaConfirmadaFragment.newInstance(reserva);
-                requireActivity().getSupportFragmentManager().beginTransaction()
-                        .replace(R.id.contenedor, confirmada)
-                        .addToBackStack(null)
-                        .commit();
+                // Navegacion.abrir no cierra la app si la respuesta llega con la app en segundo plano
+                Navegacion.abrir(ElegirHoraFragment.this, ReservaConfirmadaFragment.newInstance(reserva));
             }
 
             @Override

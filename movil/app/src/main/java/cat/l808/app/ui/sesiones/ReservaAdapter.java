@@ -17,6 +17,7 @@ import java.util.Locale;
 
 import cat.l808.app.R;
 import cat.l808.app.model.Reserva;
+import cat.l808.app.util.Formatos;
 
 /**
  * Adaptador del RecyclerView de Mis sesiones (M-08 y M-09).
@@ -53,7 +54,7 @@ public class ReservaAdapter extends RecyclerView.Adapter<ReservaAdapter.ReservaV
         holder.tvPrecio.setText(formatearPrecio(r.precio));
 
         String estado = r.estado != null ? r.estado.toUpperCase(Locale.ROOT) : "CONFIRMADA";
-        holder.tvEstado.setText(estado);
+        holder.tvEstado.setText(Formatos.estado(estado));   // «Confirmada», «Cancelada»…
 
         // Colorea la etiqueta según el estado de la reserva
         if ("CANCELADA".equals(estado)) {

@@ -27,6 +27,7 @@ import cat.l808.app.api.ApiClient;
 import cat.l808.app.api.ApiError;
 import cat.l808.app.model.Reserva;
 import cat.l808.app.ui.comun.SinConexionFragment;
+import cat.l808.app.util.Formatos;
 import retrofit2.Call;
 
 /**
@@ -134,7 +135,7 @@ public class ReservaDetalleFragment extends Fragment {
         tvOrigen.setText(formatearOrigen(origen));
 
         String est = estado != null ? estado.toUpperCase(Locale.ROOT) : "CONFIRMADA";
-        tvEstado.setText(est);
+        tvEstado.setText(Formatos.estado(est));   // «Confirmada», «Cancelada»…
 
         if ("CANCELADA".equals(est)) {
             tvEstado.setBackgroundColor(Color.parseColor("#2A1515"));
@@ -175,10 +176,10 @@ public class ReservaDetalleFragment extends Fragment {
     /** Muestra diálogo de confirmación antes de cancelar la sesión. */
     private void pedirConfirmacionCancelar() {
         new AlertDialog.Builder(requireContext())
-                .setTitle("Cancelar reserva")
+                .setTitle("¿Cancelar la reserva?")   // M-10 CA3
                 .setMessage("¿Seguro que quieres cancelar esta sesión? La hora volverá a quedar libre en el estudio.")
                 .setPositiveButton("Sí, cancelar", (dialog, which) -> ejecutarCancelacion())
-                .setNegativeButton("Mantener", null)
+                .setNegativeButton("No, la mantengo", null)
                 .show();
     }
 

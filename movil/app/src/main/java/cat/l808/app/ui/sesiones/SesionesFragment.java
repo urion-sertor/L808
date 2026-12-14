@@ -16,6 +16,7 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.google.android.material.button.MaterialButton;
 
@@ -47,6 +48,7 @@ public class SesionesFragment extends Fragment {
     private TextView tvVacioSubtitulo;
     private MaterialButton btnIrAInicio;
     private RecyclerView rvReservas;
+    private SwipeRefreshLayout swipe;
 
     private final List<Reserva> listaReservas = new ArrayList<>();
     private ReservaAdapter adapter;
@@ -71,6 +73,14 @@ public class SesionesFragment extends Fragment {
         tvVacioSubtitulo = view.findViewById(R.id.tvVacioSubtitulo);
         btnIrAInicio = view.findViewById(R.id.btnIrAInicioVacio);
         rvReservas = view.findViewById(R.id.rvReservas);
+        swipe = view.findViewById(R.id.swipeSesiones);
+
+        // CA5: deslizar hacia abajo recarga la lista. Solo se activa si la lista está arriba del todo
+        // (el hijo del SwipeRefreshLayout es un FrameLayout, que no sabe si la lista tiene scroll).
+        swipe.setColorSchemeResources(R.color.verde_principal);
+        swipe.setOnChildScrollUpCallback((padre, hijo) ->
+                rvReservas.getVisibility() == View.VISIBLE && rvReservas.canScrollVertically(-1));
+        swipe.setOnRefreshListener(() -> cargarReservas(true));
 
         rvReservas.setLayoutManager(new LinearLayoutManager(requireContext()));
         adapter = new ReservaAdapter(listaReservas, reserva -> {
@@ -117,15 +127,27 @@ public class SesionesFragment extends Fragment {
                 !esProximas ? R.color.fondo_oscuro : R.color.texto_secundario));
     }
 
-    /** Llama a GET /api/reservas/mias?tipo=proximas|historial. */
+    /** Carga normal (al abrir la pestaña o cambiar entre Próximas e Historial). */
     private void cargarReservas() {
+        cargarReservas(false);
+    }
+
+    /**
+     * Llama a GET /api/reservas/mias?tipo=proximas|historial.
+     * @param deslizando true si viene de deslizar hacia abajo: la lista se queda a la vista
+     *                   y el indicador es el del SwipeRefreshLayout.
+     */
+    private void cargarReservas(boolean deslizando) {
         if (llamadaReservas != null) {
             llamadaReservas.cancel();
         }
 
-        cargando.setVisibility(View.VISIBLE);
-        layoutVacio.setVisibility(View.GONE);
-        rvReservas.setVisibility(View.GONE);
+        if (!deslizando) {
+            swipe.setRefreshing(false);
+            cargando.setVisibility(View.VISIBLE);
+            layoutVacio.setVisibility(View.GONE);
+            rvReservas.setVisibility(View.GONE);
+        }
 
         llamadaReservas = ApiClient.api().misReservas(tipoActual);
         llamadaReservas.enqueue(new ApiCallback<List<Reserva>>() {
@@ -133,6 +155,7 @@ public class SesionesFragment extends Fragment {
             public void onOk(List<Reserva> datos) {
                 if (!isAdded()) return;
                 cargando.setVisibility(View.GONE);
+                swipe.setRefreshing(false);
                 listaReservas.clear();
                 if (datos != null) {
                     listaReservas.addAll(datos);
@@ -151,6 +174,7 @@ public class SesionesFragment extends Fragment {
             public void onError(ApiError error) {
                 if (!isAdded()) return;
                 cargando.setVisibility(View.GONE);
+                swipe.setRefreshing(false);
                 if (!SinConexionFragment.abrirSiHaceFalta(SesionesFragment.this, error)) {
                     Toast.makeText(requireContext(), error.detail, Toast.LENGTH_SHORT).show();
                 }
@@ -162,13 +186,13 @@ public class SesionesFragment extends Fragment {
         layoutVacio.setVisibility(View.VISIBLE);
         rvReservas.setVisibility(View.GONE);
 
+        // M-08 CA3 y M-09 CA3: el mismo mensaje en las dos pestañas, con su texto
+        tvVacioTitulo.setText("Aún no has soltado ninguna barra");
         if ("proximas".equals(tipoActual)) {
-            tvVacioTitulo.setText("No tienes sesiones próximas");
             tvVacioSubtitulo.setText("Elige un servicio en Inicio y reserva tu turno en la cabina.");
             btnIrAInicio.setVisibility(View.VISIBLE);
         } else {
-            tvVacioTitulo.setText("Aún no tienes historial");
-            tvVacioSubtitulo.setText("Aquí aparecerán tus sesiones ya realizadas o canceladas.");
+            tvVacioSubtitulo.setText("Aquí aparecerán las sesiones que ya hayas hecho en el estudio.");
             btnIrAInicio.setVisibility(View.GONE);
         }
     }
