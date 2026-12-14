@@ -38,6 +38,13 @@ En Android Studio: *Build → Build App Bundle(s) / APK(s) → Build APK(s)*. O 
 gradlew assembleRelease
 ```
 
+Para compilar desde la consola (`gradlew assembleDebug`, `gradlew assembleRelease`), Gradle tiene que saber dónde está el SDK de Android. Hay dos formas:
+
+- Abrir antes la carpeta `movil/` **una vez** en Android Studio: crea `movil/local.properties` con la línea `sdk.dir=…` (ese archivo no se sube a Git).
+- O definir la variable de entorno `ANDROID_HOME` con la ruta del SDK, que normalmente es `%LOCALAPPDATA%\Android\Sdk`. En PowerShell: `$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"`.
+
+Si no, Gradle falla con «SDK location not found».
+
 El APK queda en `app/build/outputs/apk/release/app-release.apk`. Se copia a `entregables/L808.apk` (el `.gitignore` deja subir solo los APK de esa carpeta). Se firma con la clave de depuración para poder instalarlo directamente.
 
 ## Cómo está organizada (MVVM)
