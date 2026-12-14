@@ -31,8 +31,10 @@ public class FormLogin : Form
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
-        BackColor = Tema.Blanco;
+        BackColor = Tema.Fondo;
+        ForeColor = Tema.TextoClaro;
         Font = Tema.Texto();
+        Tema.BarraTituloOscura(this);
 
         ConstruirPanelIzquierdo();
         ConstruirFormulario();
@@ -48,7 +50,7 @@ public class FormLogin : Form
 
     private void ConstruirPanelIzquierdo()
     {
-        var panel = new Panel { Dock = DockStyle.Left, Width = 380, BackColor = Tema.Negro };
+        var panel = new Panel { Dock = DockStyle.Left, Width = 380, BackColor = Tema.Tarjeta };
 
         var logo = Tema.Logo(84);
         logo.Location = new Point(48, 56);
@@ -57,7 +59,7 @@ public class FormLogin : Form
         {
             Text = "Recepción",
             Font = Tema.Titulo(26f),
-            ForeColor = Tema.Blanco,
+            ForeColor = Tema.TextoClaro,
             AutoSize = true,
             Location = new Point(44, 170),
         };
@@ -66,7 +68,7 @@ public class FormLogin : Form
         {
             Text = "Agenda de la cabina, reservas por teléfono\ny servicios del estudio.",
             Font = Tema.Texto(10.5f),
-            ForeColor = Tema.GrisBarra,
+            ForeColor = Tema.TextoSecundario,
             AutoSize = true,
             Location = new Point(48, 225),
         };
@@ -92,7 +94,7 @@ public class FormLogin : Form
         {
             Text = "Acceso del personal",
             Font = Tema.Titulo(18f),
-            ForeColor = Tema.Negro,
+            ForeColor = Tema.TextoClaro,
             AutoSize = true,
             Location = new Point(x, 110),
         };
@@ -100,7 +102,7 @@ public class FormLogin : Form
         {
             Text = "Acceso solo para personal autorizado",
             Font = Tema.Texto(10f),
-            ForeColor = Tema.Gris,
+            ForeColor = Tema.TextoSecundario,
             AutoSize = true,
             Location = new Point(x, 150),
         };
@@ -117,6 +119,7 @@ public class FormLogin : Form
 
         chkMantener.Text = "Mantener la sesión en este ordenador";
         chkMantener.Font = Tema.Texto(9.5f);
+        Tema.AplicarCasilla(chkMantener);
         chkMantener.AutoSize = true;
         chkMantener.Location = new Point(x, 336);
 
@@ -212,7 +215,7 @@ public class FormLogin : Form
     {
         txtUsuario.Enabled = txtPassword.Enabled = chkMantener.Enabled = btnEntrar.Enabled = !ocupado;
         btnEntrar.Text = ocupado ? "Entrando…" : "Entrar";
-        lblError.ForeColor = ocupado ? Tema.Gris : Tema.Rojo;
+        lblError.ForeColor = ocupado ? Tema.TextoSecundario : Tema.Rojo;
         lblError.Text = mensaje;
         UseWaitCursor = ocupado;
     }

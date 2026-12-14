@@ -58,7 +58,7 @@ public class NuevaReservaForm : Form
     {
         AutoSize = true,
         Font = Tema.Negrita(9f),
-        ForeColor = Tema.VerdeOscuro,
+        ForeColor = Tema.Verde,
     };
     private readonly Label errCliente = Tema.TextoError();
     private readonly ListBox lstClientes = new()
@@ -76,7 +76,7 @@ public class NuevaReservaForm : Form
     };
     private readonly Label errServicio = Tema.TextoError();
 
-    private readonly DateTimePicker dtpFecha = new()
+    private readonly SelectorFecha dtpFecha = new()
     {
         Format = DateTimePickerFormat.Short,
         Font = Tema.Texto(10.5f),
@@ -87,7 +87,7 @@ public class NuevaReservaForm : Form
     {
         AutoSize = false,
         Font = Tema.Texto(9.5f),
-        ForeColor = Tema.Gris,
+        ForeColor = Tema.TextoSecundario,
         TextAlign = ContentAlignment.MiddleCenter,
         Dock = DockStyle.Fill,
         Visible = false,
@@ -95,8 +95,7 @@ public class NuevaReservaForm : Form
     private readonly FlowLayoutPanel panelHoras = new()
     {
         AutoScroll = true,
-        BackColor = Tema.Fondo,
-        BorderStyle = BorderStyle.FixedSingle,
+        BackColor = Tema.Tarjeta,
         Padding = new Padding(8),
     };
     private readonly Label errHora = Tema.TextoError();
@@ -107,21 +106,20 @@ public class NuevaReservaForm : Form
     // Derecha: panel "Ocupado ese día"
     private readonly Panel panelOcupado = new()
     {
-        BackColor = Tema.Fondo,
-        BorderStyle = BorderStyle.FixedSingle,
+        BackColor = Tema.Tarjeta,
     };
     private readonly Label lblOcupadoTitulo = new()
     {
         Text = "Ocupado ese día",
         Font = Tema.Negrita(11f),
-        ForeColor = Tema.Negro,
+        ForeColor = Tema.TextoClaro,
         AutoSize = true,
         Location = new Point(16, 16),
     };
     private readonly Label lblOcupadoSubtitulo = new()
     {
         Font = Tema.Texto(9f),
-        ForeColor = Tema.Gris,
+        ForeColor = Tema.TextoSecundario,
         AutoSize = true,
         Location = new Point(16, 40),
     };
@@ -145,8 +143,10 @@ public class NuevaReservaForm : Form
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
         MinimizeBox = false;
-        BackColor = Tema.Blanco;
+        BackColor = Tema.Fondo;
+        ForeColor = Tema.TextoClaro;
         Font = Tema.Texto();
+        Tema.BarraTituloOscura(this);
         CancelButton = btnCancelar;
 
         ConstruirFormulario();
@@ -182,7 +182,7 @@ public class NuevaReservaForm : Form
         {
             Text = "Nueva reserva",
             Font = Tema.Titulo(18f),
-            ForeColor = Tema.Negro,
+            ForeColor = Tema.TextoClaro,
             AutoSize = true,
             Location = new Point(x, y),
         };
@@ -212,6 +212,7 @@ public class NuevaReservaForm : Form
         errCliente.SetBounds(x, y + 56, ancho, 22);
 
         lstClientes.SetBounds(x, y + 54, ancho, 130);
+        Tema.AplicarLista(lstClientes);
         lstClientes.Click += (_, _) => ElegirClienteDeLista();
         lstClientes.KeyDown += (_, e) =>
         {
@@ -232,6 +233,7 @@ public class NuevaReservaForm : Form
         var lblServicio = Tema.Etiqueta("Servicio");
         lblServicio.Location = new Point(x, y);
         cmbServicio.SetBounds(x, y + 22, ancho, 30);
+        Tema.AplicarCombo(cmbServicio);
         cmbServicio.SelectedIndexChanged += async (_, _) =>
         {
             if (_cargandoServicios) return;
@@ -261,6 +263,8 @@ public class NuevaReservaForm : Form
         var lblHora = Tema.Etiqueta("Hora de inicio");
         lblHora.Location = new Point(x, y);
         panelHoras.SetBounds(x, y + 22, ancho, 136);
+        Tema.Bordear(panelHoras);
+        Tema.BarrasOscuras(panelHoras);
         panelHoras.Controls.Add(lblEstadoHoras);
         errHora.SetBounds(x, y + 160, ancho, 20);
         Controls.AddRange(new Control[] { lblHora, panelHoras, errHora });
@@ -283,20 +287,14 @@ public class NuevaReservaForm : Form
     {
         rb.Size = new Size(120, 34);
         rb.Location = new Point(x, y);
-        rb.FlatAppearance.BorderColor = Tema.GrisClaro;
-        rb.FlatAppearance.CheckedBackColor = Tema.Verde;
-        rb.BackColor = rb.Checked ? Tema.Verde : Tema.Blanco;
-        rb.Font = rb.Checked ? Tema.Negrita(9.5f) : Tema.Texto(9.5f);
-        rb.CheckedChanged += (_, _) =>
-        {
-            rb.BackColor = rb.Checked ? Tema.Verde : Tema.Blanco;
-            rb.Font = rb.Checked ? Tema.Negrita(9.5f) : Tema.Texto(9.5f);
-        };
+        Tema.AplicarOpcion(rb);   // oscuro / verde con texto negro al marcarlo
     }
 
     private void ConstruirPanelOcupado()
     {
         panelOcupado.SetBounds(600, 24, 290, 586);
+        Tema.Bordear(panelOcupado);
+        Tema.BarrasOscuras(panelListaOcupado);
         panelListaOcupado.Size = new Size(258, 500);
         lblOcupadoSubtitulo.Text = Formatos.FechaLarga(_fecha);
 
@@ -415,7 +413,7 @@ public class NuevaReservaForm : Form
         {
             Text = texto,
             Font = Tema.Texto(9.5f),
-            ForeColor = Tema.Gris,
+            ForeColor = Tema.TextoSecundario,
             Location = new Point(0, 4),
             Size = new Size(240, 48),
         });
@@ -440,14 +438,14 @@ public class NuevaReservaForm : Form
             {
                 Location = new Point(0, y),
                 Size = new Size(242, 46),
-                BackColor = Tema.Blanco,
-                BorderStyle = BorderStyle.FixedSingle,
+                BackColor = Tema.FondoCampo,
             };
+            Tema.Bordear(tarjeta);
             var lbl = new Label
             {
                 Text = $"{Formatos.Franja(r.Inicio, r.Fin)} · {Formatos.Origen(r.Origen)} · {r.Cliente.NombreArtistico}",
                 Font = Tema.Texto(9f),
-                ForeColor = Tema.Negro,
+                ForeColor = Tema.TextoClaro,
                 Location = new Point(8, 6),
                 Size = new Size(224, 34),
             };
@@ -502,16 +500,12 @@ public class NuevaReservaForm : Form
                 Text = Formatos.Hora(f.Inicio),
                 Size = new Size(74, 34),
                 Margin = new Padding(3),
-                FlatStyle = FlatStyle.Flat,
                 Font = Tema.Negrita(9f),
                 Tag = f.Inicio,
                 Enabled = f.Libre,
                 Cursor = f.Libre ? Cursors.Hand : Cursors.Default,
-                BackColor = f.Libre ? Tema.Blanco : Tema.GrisClaro,
-                ForeColor = f.Libre ? Tema.Negro : Tema.Gris,
-                UseVisualStyleBackColor = false,
             };
-            b.FlatAppearance.BorderColor = Tema.GrisClaro;
+            Tema.PrepararFranja(b);
             b.Click += (_, _) => SeleccionarHora(f.Inicio);
             panelHoras.Controls.Add(b);
         }
@@ -526,8 +520,7 @@ public class NuevaReservaForm : Form
         foreach (var b in panelHoras.Controls.OfType<Button>())
         {
             var esActual = b.Tag is DateTime dt && dt == inicio;
-            b.BackColor = !b.Enabled ? Tema.GrisClaro : (esActual ? Tema.Verde : Tema.Blanco);
-            b.FlatAppearance.BorderColor = esActual ? Tema.Negro : Tema.GrisClaro;
+            Tema.MarcarFranja(b, esActual);
         }
     }
 
@@ -540,7 +533,7 @@ public class NuevaReservaForm : Form
         _clienteSeleccionado = null;
         lblClienteSeleccionado.Text = "";
         errCliente.Text = "";
-        txtCliente.BackColor = Tema.Blanco;
+        txtCliente.BackColor = Tema.FondoCampo;
 
         var texto = txtCliente.Text.Trim();
         if (texto.Length < 3)
@@ -601,7 +594,7 @@ public class NuevaReservaForm : Form
 
         lstClientes.Visible = false;
         errCliente.Text = "";
-        txtCliente.BackColor = Tema.Blanco;
+        txtCliente.BackColor = Tema.FondoCampo;
         lblClienteSeleccionado.Text = $"Cliente seleccionado: {cliente.NombreArtistico} · {Formatos.Telefono(cliente.Telefono)}";
     }
 
@@ -706,7 +699,7 @@ public class NuevaReservaForm : Form
         errCliente.Text = "";
         errServicio.Text = "";
         errHora.Text = "";
-        txtCliente.BackColor = Tema.Blanco;
+        txtCliente.BackColor = Tema.FondoCampo;
     }
 
     private void EstadoOcupado(bool ocupado)

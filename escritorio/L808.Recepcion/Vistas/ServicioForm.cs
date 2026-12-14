@@ -55,6 +55,7 @@ public class ServicioForm : VistaBase
         _servicio = servicio;
         btnGuardar = Tema.BotonPrincipal(EsEdicion ? "Guardar cambios" : "Guardar servicio");
         AutoScroll = true;
+        Tema.BarrasOscuras(this);
 
         const int x = 40, ancho = 560;
         var y = 32;
@@ -62,7 +63,7 @@ public class ServicioForm : VistaBase
         var lblTitulo = new Label
         {
             Text = EsEdicion ? "Editar servicio" : "Nuevo servicio",
-            Font = Tema.Titulo(20f), ForeColor = Tema.Negro, AutoSize = true, Location = new Point(x, y),
+            Font = Tema.Titulo(20f), ForeColor = Tema.TextoClaro, AutoSize = true, Location = new Point(x, y),
         };
         Controls.Add(lblTitulo);
         y += 54;
@@ -92,13 +93,11 @@ public class ServicioForm : VistaBase
         {
             var b = new RadioButton
             {
-                Text = texto, Tag = minutos, Appearance = Appearance.Button, FlatStyle = FlatStyle.Flat,
+                Text = texto, Tag = minutos, Appearance = Appearance.Button,
                 TextAlign = ContentAlignment.MiddleCenter, Size = new Size(100, 36), Location = new Point(bx, y + 24),
-                Font = Tema.Texto(10f), BackColor = Tema.Blanco, Cursor = Cursors.Hand,
+                Cursor = Cursors.Hand,
             };
-            b.FlatAppearance.BorderColor = Tema.GrisClaro;
-            b.FlatAppearance.CheckedBackColor = Tema.Verde;
-            b.CheckedChanged += (_, _) => b.Font = b.Checked ? Tema.Negrita(10f) : Tema.Texto(10f);
+            Tema.AplicarOpcion(b, 10f);   // oscuro / verde con texto negro al marcarlo
             botonesDuracion.Add(b);
             Controls.Add(b);
             bx += 110;
@@ -113,6 +112,7 @@ public class ServicioForm : VistaBase
         // ---- Visible en la app
         chkVisible.Text = "Visible en la app al guardar";
         chkVisible.Font = Tema.Texto(10f);
+        Tema.AplicarCasilla(chkVisible);
         chkVisible.AutoSize = true;
         chkVisible.Checked = true;
         chkVisible.Location = new Point(x, y);
@@ -280,7 +280,7 @@ public class ServicioForm : VistaBase
     {
         lblResumen.Visible = false;
         lblResumen.ForeColor = Tema.Rojo;
-        foreach (var c in new[] { txtNombre, txtDescripcion, txtPrecio }) c.BackColor = Tema.Blanco;
+        foreach (var c in new[] { txtNombre, txtDescripcion, txtPrecio }) c.BackColor = Tema.FondoCampo;
         foreach (var e in new[] { errNombre, errDescripcion, errDuracion, errPrecio }) e.Text = "";
     }
 

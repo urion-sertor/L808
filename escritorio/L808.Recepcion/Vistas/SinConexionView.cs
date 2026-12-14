@@ -12,7 +12,7 @@ namespace L808.Recepcion.Vistas;
 public class SinConexionView : VistaBase
 {
     private readonly Button btnReintentar = Tema.BotonSecundario("Reintentar");
-    private readonly Label lblEstado = new() { AutoSize = true, Font = Tema.Texto(9.5f), ForeColor = Tema.Gris };
+    private readonly Label lblEstado = new() { AutoSize = true, Font = Tema.Texto(9.5f), ForeColor = Tema.TextoSecundario };
 
     public SinConexionView()
     {
@@ -37,7 +37,7 @@ public class SinConexionView : VistaBase
         {
             Text = Formatos.FechaLarga(Formatos.Jornada(DateTime.Now)),
             Font = Tema.Titulo(20f),
-            ForeColor = Tema.Negro,
+            ForeColor = Tema.TextoClaro,
             AutoSize = true,
             Location = new Point(40, 90),
         };
@@ -45,23 +45,22 @@ public class SinConexionView : VistaBase
         {
             Text = "Cabina · agenda no disponible",
             Font = Tema.Texto(10.5f),
-            ForeColor = Tema.Gris,
+            ForeColor = Tema.TextoSecundario,
             AutoSize = true,
             Location = new Point(42, 132),
         };
 
         var tarjeta = new Panel
         {
-            BackColor = Tema.Blanco,
+            BackColor = Tema.Tarjeta,
             Location = new Point(40, 180),
             Size = new Size(560, 210),
-            BorderStyle = BorderStyle.FixedSingle,
         };
         var lblBeat = new Label
         {
             Text = "Se ha cortado el beat",
             Font = Tema.Titulo(22f),
-            ForeColor = Tema.Negro,
+            ForeColor = Tema.TextoClaro,
             AutoSize = true,
             Location = new Point(28, 30),
         };
@@ -70,11 +69,12 @@ public class SinConexionView : VistaBase
             Text = "Mientras no vuelva la conexión, no registres reservas en papel sin comprobar " +
                    "después la franja: podría estar ocupada desde la app.",
             Font = Tema.Texto(10.5f),
-            ForeColor = Tema.Gris,
+            ForeColor = Tema.TextoSecundario,
             Location = new Point(30, 90),
             Size = new Size(500, 60),
         };
         lblEstado.Location = new Point(30, 160);
+        Tema.Bordear(tarjeta);
         tarjeta.Controls.AddRange(new Control[] { lblBeat, lblAviso, lblEstado });
 
         Controls.AddRange(new Control[] { lblFecha, lblCabina, tarjeta });

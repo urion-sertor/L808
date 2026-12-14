@@ -15,9 +15,9 @@ public class BuscarReservasView : VistaBase
     private bool _buscando;
 
     // Filtros
-    private readonly Panel panelFiltros = new() { BackColor = Tema.Blanco, BorderStyle = BorderStyle.FixedSingle };
+    private readonly Panel panelFiltros = new() { BackColor = Tema.Tarjeta };
     private readonly TextBox txtCliente = Tema.Campo();
-    private readonly DateTimePicker dtpDesde = new()
+    private readonly SelectorFecha dtpDesde = new()
     {
         Format = DateTimePickerFormat.Short,
         ShowCheckBox = true,
@@ -25,7 +25,7 @@ public class BuscarReservasView : VistaBase
         Font = Tema.Texto(9.5f),
         Width = 125,
     };
-    private readonly DateTimePicker dtpHasta = new()
+    private readonly SelectorFecha dtpHasta = new()
     {
         Format = DateTimePickerFormat.Short,
         ShowCheckBox = true,
@@ -44,35 +44,34 @@ public class BuscarReservasView : VistaBase
     {
         AutoSize = true,
         Font = Tema.Negrita(9.5f),
-        ForeColor = Tema.Gris,
+        ForeColor = Tema.TextoSecundario,
     };
     private readonly Label lblError = Tema.TextoError();
 
     // Resultados + estado vacío (E-04b)
     private readonly Panel panelResultados = new()
     {
-        BackColor = Tema.Blanco,
-        BorderStyle = BorderStyle.FixedSingle,
+        BackColor = Tema.Tarjeta,
         AutoScroll = true,
     };
     private readonly Panel panelVacioE04b = new()
     {
         Dock = DockStyle.Fill,
-        BackColor = Tema.Blanco,
+        BackColor = Tema.Tarjeta,
         Visible = false,
     };
     private readonly Label lblVacioTitulo = new()
     {
         Text = "No hay reservas con esos datos",
         Font = Tema.Titulo(16f),
-        ForeColor = Tema.Negro,
+        ForeColor = Tema.TextoClaro,
         AutoSize = false,
         TextAlign = ContentAlignment.MiddleCenter,
     };
     private readonly Label lblVacioDetalle = new()
     {
         Font = Tema.Texto(10f),
-        ForeColor = Tema.Gris,
+        ForeColor = Tema.TextoSecundario,
         AutoSize = false,
         TextAlign = ContentAlignment.MiddleCenter,
     };
@@ -81,6 +80,9 @@ public class BuscarReservasView : VistaBase
     public BuscarReservasView()
     {
         ContenedorEstado = panelResultados;
+        Tema.Bordear(panelFiltros);
+        Tema.Bordear(panelResultados);
+        Tema.BarrasOscuras(panelResultados);
 
         ConstruirCabecera();
         ConstruirFiltros();
@@ -96,7 +98,7 @@ public class BuscarReservasView : VistaBase
         {
             Text = "Buscar reservas",
             Font = Tema.Titulo(20f),
-            ForeColor = Tema.Negro,
+            ForeColor = Tema.TextoClaro,
             AutoSize = true,
             Location = new Point(40, 28),
         };
@@ -131,6 +133,7 @@ public class BuscarReservasView : VistaBase
         cmbEstado.Items.AddRange(new object[] { "Todas", "Confirmada", "Realizada", "Cancelada" });
         cmbEstado.SelectedIndex = 0;
         cmbEstado.Location = new Point(522, 34);
+        Tema.AplicarCombo(cmbEstado);
 
         btnBuscar.Size = new Size(125, 34);
         btnBuscar.Location = new Point(676, 30);
@@ -265,14 +268,14 @@ public class BuscarReservasView : VistaBase
         panelResultados.SuspendLayout();
 
         var anchoFila = Math.Max(830, panelResultados.ClientSize.Width);
-        var cabecera = new Panel { Location = new Point(0, 0), Size = new Size(anchoFila, 40), BackColor = Tema.Fondo };
-        AñadirTexto(cabecera, "Fecha", ColFecha, 11, Tema.Negrita(9f), Tema.Gris);
-        AñadirTexto(cabecera, "Hora", ColHora, 11, Tema.Negrita(9f), Tema.Gris);
-        AñadirTexto(cabecera, "Cliente", ColCliente, 11, Tema.Negrita(9f), Tema.Gris);
-        AñadirTexto(cabecera, "Servicio", ColServicio, 11, Tema.Negrita(9f), Tema.Gris);
-        AñadirTexto(cabecera, "Código", ColCodigo, 11, Tema.Negrita(9f), Tema.Gris);
-        AñadirTexto(cabecera, "Estado", ColEstado, 11, Tema.Negrita(9f), Tema.Gris);
-        AñadirTexto(cabecera, "Acciones", ColAcciones, 11, Tema.Negrita(9f), Tema.Gris);
+        var cabecera = new Panel { Location = new Point(0, 0), Size = new Size(anchoFila, 40), BackColor = Tema.FondoCampo };
+        AñadirTexto(cabecera, "Fecha", ColFecha, 11, Tema.Negrita(9f), Tema.TextoSecundario);
+        AñadirTexto(cabecera, "Hora", ColHora, 11, Tema.Negrita(9f), Tema.TextoSecundario);
+        AñadirTexto(cabecera, "Cliente", ColCliente, 11, Tema.Negrita(9f), Tema.TextoSecundario);
+        AñadirTexto(cabecera, "Servicio", ColServicio, 11, Tema.Negrita(9f), Tema.TextoSecundario);
+        AñadirTexto(cabecera, "Código", ColCodigo, 11, Tema.Negrita(9f), Tema.TextoSecundario);
+        AñadirTexto(cabecera, "Estado", ColEstado, 11, Tema.Negrita(9f), Tema.TextoSecundario);
+        AñadirTexto(cabecera, "Acciones", ColAcciones, 11, Tema.Negrita(9f), Tema.TextoSecundario);
         panelResultados.Controls.Add(cabecera);
 
         var y = 40;
@@ -287,34 +290,34 @@ public class BuscarReservasView : VistaBase
 
     private Panel CrearFila(AgendaReserva r, int y, int anchoFila)
     {
-        var fila = new Panel { Location = new Point(0, y), Size = new Size(anchoFila, AltoFila), BackColor = Tema.Blanco };
+        var fila = new Panel { Location = new Point(0, y), Size = new Size(anchoFila, AltoFila), BackColor = Tema.Tarjeta };
         fila.Paint += (_, e) =>
         {
-            using var linea = new Pen(Tema.GrisClaro);
+            using var linea = new Pen(Tema.Borde);
             e.Graphics.DrawLine(linea, 0, AltoFila - 1, fila.Width, AltoFila - 1);
         };
 
         var jornada = Formatos.Jornada(r.Inicio);
-        AñadirTexto(fila, Formatos.FechaCorta(jornada), ColFecha, 17, Tema.Negrita(9.5f), Tema.Negro);
-        AñadirTexto(fila, Formatos.Franja(r.Inicio, r.Fin), ColHora, 17, Tema.Texto(9.5f), Tema.Negro);
+        AñadirTexto(fila, Formatos.FechaCorta(jornada), ColFecha, 17, Tema.Negrita(9.5f), Tema.TextoClaro);
+        AñadirTexto(fila, Formatos.Franja(r.Inicio, r.Fin), ColHora, 17, Tema.Texto(9.5f), Tema.TextoClaro);
 
-        var lblCli = AñadirTexto(fila, r.Cliente.NombreArtistico, ColCliente, 17, Tema.Negrita(9.5f), Tema.Negro);
+        var lblCli = AñadirTexto(fila, r.Cliente.NombreArtistico, ColCliente, 17, Tema.Negrita(9.5f), Tema.TextoClaro);
         lblCli.AutoSize = false;
         lblCli.AutoEllipsis = true;
         lblCli.Size = new Size(ColServicio - ColCliente - 14, 20);
 
-        var lblServ = AñadirTexto(fila, r.Servicio.Nombre, ColServicio, 17, Tema.Texto(9.5f), Tema.Negro);
+        var lblServ = AñadirTexto(fila, r.Servicio.Nombre, ColServicio, 17, Tema.Texto(9.5f), Tema.TextoClaro);
         lblServ.AutoSize = false;
         lblServ.AutoEllipsis = true;
         lblServ.Size = new Size(ColCodigo - ColServicio - 14, 20);
 
-        AñadirTexto(fila, CodigoCorto(r.CodigoReserva), ColCodigo, 17, Tema.Texto(9.5f), Tema.Gris);
+        AñadirTexto(fila, CodigoCorto(r.CodigoReserva), ColCodigo, 17, Tema.Texto(9.5f), Tema.TextoSecundario);
 
         var colorEstado = r.Estado.ToUpperInvariant() switch
         {
-            "CONFIRMADA" => Tema.VerdeOscuro,
+            "CONFIRMADA" => Tema.Verde,
             "CANCELADA" => Tema.Rojo,
-            _ => Tema.Gris,
+            _ => Tema.TextoSecundario,
         };
         AñadirTexto(fila, Formatos.Estado(r.Estado), ColEstado, 17, Tema.Negrita(9.5f), colorEstado);
 
