@@ -1,4 +1,4 @@
-# Genera el ejecutable de la app de escritorio (T-X07)
+﻿# Genera el ejecutable de la app de escritorio (T-X07)
 # Uso: desde la carpeta escritorio/, en PowerShell:   .\publicar.ps1
 # Resultado: ..\entregables\L808.Recepcion.exe (un solo archivo, no necesita tener .NET instalado)
 

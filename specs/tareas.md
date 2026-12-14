@@ -127,5 +127,9 @@ T-A01 se hace **pronto** (días 2–4), para que Pol pueda conectar M-15/M-16. T
 | T-M15 | ✅ Hecha |
 | T-M16 | ✅ Hecha |
 | T-X07 (APK) | 🟨 En curso (se genera cuando estén M-03 a M-10) |
+| T-X04 (presentación) | ✅ `docs/Presentacion_L808_Sprint3.pdf` |
+| T-X05 (memoria) | ✅ `docs/Memoria_Frontend_L808.pdf` |
+| T-X06 (vídeo E2E) | ⬜ Guion en `docs/Pruebas_E2E.md` |
+| T-X08 (zip) | 🟨 Script listo (`entregables/empaquetar.ps1`) |
 
 (Cada uno actualiza esta tabla en su *pull request*: ⬜ Pendiente · 🟨 En curso · ✅ Hecha.)
