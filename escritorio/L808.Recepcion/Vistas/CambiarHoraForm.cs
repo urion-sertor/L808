@@ -175,6 +175,11 @@ public class CambiarHoraForm : Form
         {
             LimpiarBotonesHoras(ex.Detail);
         }
+        catch (Exception ex)
+        {
+            // Cualquier otro fallo (respuesta inesperada...): se avisa sin cerrar el diálogo ni la app
+            LimpiarBotonesHoras("Error inesperado: " + ex.Message);
+        }
     }
 
     private void LimpiarBotonesHoras(string? mensajeEstado = null)
@@ -282,6 +287,10 @@ public class CambiarHoraForm : Form
                 ? "Ha fallado algo en el servidor. Inténtalo de nuevo."
                 : ex.Detail;
             await CargarDisponibilidadAsync();
+        }
+        catch (Exception ex)
+        {
+            lblError.Text = "Error inesperado: " + ex.Message;
         }
         finally
         {

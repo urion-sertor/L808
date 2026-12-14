@@ -13,7 +13,7 @@
 | 5 | Móvil: volver a elegir hora ese día | La franja de la reserva telefónica sale tachada |  |
 | 6 | Móvil: intentar reservar justo esa franja | Aviso «Estudio lleno…» (409) y las horas se recargan |  |
 | 7 | Escritorio: «Cambiar hora» de la reserva hecha desde el móvil | En «Mis sesiones» del móvil sale la hora nueva |  |
-| 8 | Escritorio: cerrar un día libre en «Horario» (E-07) | En el móvil, ese día sale «Estudio cerrado» y sin horas |  |
+| 8 | Escritorio: cerrar un día libre en «Horario» (E-07) | En el móvil, ese día sale «El estudio está cerrado ese día: {motivo}.» y sin horas |  |
 | 9 | Apagar la API (Ctrl+C en uvicorn) y tocar cualquier pantalla | Las dos apps muestran «Se ha cortado el beat»; al encender la API, «Reintentar» vuelve a la pantalla |  |
 
 Al hacer la prueba (y grabar el vídeo), marcar cada paso con ✔ o, si no da el resultado esperado, con ✘ y una nota de qué pasó.

@@ -98,6 +98,15 @@ public class Formatos {
         return horas + " h " + resto;
     }
 
+    /** Estado de una reserva como etiqueta: "CONFIRMADA" -> "Confirmada", "CANCELADA" -> "Cancelada" */
+    public static String estado(String estado) {
+        if (estado == null || estado.isEmpty()) {
+            return "";
+        }
+        String minusculas = estado.toLowerCase(Locale.forLanguageTag("es-ES"));
+        return minusculas.substring(0, 1).toUpperCase(Locale.forLanguageTag("es-ES")) + minusculas.substring(1);
+    }
+
     /** Iniciales para el avatar: "Dj Groma" -> "DG", "Iván M." -> "IM" */
     public static String iniciales(String nombre) {
         if (nombre == null || nombre.trim().isEmpty()) {

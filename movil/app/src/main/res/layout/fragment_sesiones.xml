@@ -66,57 +66,68 @@
         android:indeterminateTint="@color/verde_principal"
         android:visibility="gone" />
 
-    <!-- Estado vacío cuando no hay reservas -->
-    <LinearLayout
-        android:id="@+id/layoutSesionesVacio"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="24dp"
-        android:visibility="gone">
-
-        <TextView
-            android:id="@+id/tvVacioTitulo"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:text="No tienes sesiones próximas"
-            android:textColor="@color/texto_claro"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvVacioSubtitulo"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="center"
-            android:text="Elige un servicio en Inicio y reserva tu turno en la cabina."
-            android:textColor="@color/texto_secundario"
-            android:textSize="14sp" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnIrAInicioVacio"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:layout_marginTop="20dp"
-            android:paddingHorizontal="24dp"
-            android:text="Reservar sesión"
-            android:textAllCaps="false"
-            android:textColor="@color/fondo_oscuro"
-            android:textStyle="bold"
-            app:backgroundTint="@color/verde_principal"
-            app:cornerRadius="12dp" />
-    </LinearLayout>
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvReservas"
+    <!-- M-08 CA5: deslizar hacia abajo recarga la lista (SwipeRefreshLayout) -->
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/swipeSesiones"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_marginTop="14dp"
-        android:layout_weight="1"
-        android:clipToPadding="false"
-        android:paddingBottom="16dp" />
+        android:layout_weight="1">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <!-- Estado vacío cuando no hay reservas (M-08.2 / M-09) -->
+            <LinearLayout
+                android:id="@+id/layoutSesionesVacio"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="24dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tvVacioTitulo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:text="Aún no has soltado ninguna barra"
+                    android:textColor="@color/texto_claro"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvVacioSubtitulo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:text="Elige un servicio en Inicio y reserva tu turno en la cabina."
+                    android:textColor="@color/texto_secundario"
+                    android:textSize="14sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnIrAInicioVacio"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="20dp"
+                    android:paddingHorizontal="24dp"
+                    android:text="Reservar mi primera sesión"
+                    android:textAllCaps="false"
+                    android:textColor="@color/fondo_oscuro"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/verde_principal"
+                    app:cornerRadius="12dp" />
+            </LinearLayout>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvReservas"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingBottom="16dp" />
+        </FrameLayout>
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 </LinearLayout>

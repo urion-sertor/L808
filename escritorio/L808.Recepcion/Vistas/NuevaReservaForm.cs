@@ -621,16 +621,17 @@ public class NuevaReservaForm : Form
         }
         else
         {
+            // CA11: sin elegir de la lista, solo se acepta un teléfono de 9 dígitos (sin contar espacios)
             var texto = txtCliente.Text.Trim();
-            var soloDigitos = texto.Replace(" ", "").Replace("-", "").Replace("+", "");
-            if (soloDigitos.Length > 0 && soloDigitos.All(char.IsDigit))
+            var soloDigitos = texto.Replace(" ", "");
+            if (soloDigitos.Length == 9 && soloDigitos.All(char.IsAsciiDigit))
             {
                 telefono = texto;
             }
             else
             {
                 txtCliente.BackColor = Tema.RojoFondo;
-                errCliente.Text = "Selecciona un cliente de la lista o escribe un teléfono válido.";
+                errCliente.Text = "Elige un cliente de la lista o escribe su teléfono.";
                 txtCliente.Focus();
                 return;
             }

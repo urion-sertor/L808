@@ -21,6 +21,7 @@ public class AgendaView : VistaBase
     private string? _codigoSeleccionado;
     private bool _cambiandoFecha;
     private bool _cargando;
+    private bool _recargarAlTerminar;
 
     private readonly System.Windows.Forms.Timer _timerRefresco = new() { Interval = 10_000 };
 
@@ -301,10 +302,30 @@ public class AgendaView : VistaBase
         _cambiandoFecha = false;
     }
 
+    /// <summary>
+    /// Carga la agenda de _fecha. Si ya hay una carga en marcha (por ejemplo, el refresco de cada 10 s)
+    /// no se lanza otra a la vez: se repite al terminar, para no quedarse con los datos de otro día.
+    /// </summary>
     private async Task CargarAgendaAsync(bool silencioso)
     {
-        if (_cargando) return;
+        if (_cargando)
+        {
+            if (!silencioso) _recargarAlTerminar = true;
+            return;
+        }
+
+        do
+        {
+            _recargarAlTerminar = false;
+            await CargarAgendaUnaVezAsync(silencioso);
+            silencioso = false;
+        } while (_recargarAlTerminar && !IsDisposed);
+    }
+
+    private async Task CargarAgendaUnaVezAsync(bool silencioso)
+    {
         _cargando = true;
+        var fechaPedida = _fecha;
         lblError.Text = "";
 
         if (!silencioso)
@@ -315,7 +336,15 @@ public class AgendaView : VistaBase
 
         try
         {
-            var agenda = await ApiClient.Instancia.AgendaAsync(_fecha);
+            var agenda = await ApiClient.Instancia.AgendaAsync(fechaPedida);
+
+            // Mientras se esperaba se ha cambiado de día: esta respuesta ya no vale, se pide la del día nuevo
+            if (fechaPedida != _fecha)
+            {
+                _recargarAlTerminar = true;
+                return;
+            }
+
             _agendaActual = agenda;
             OcultarEstado();
 
@@ -339,7 +368,12 @@ public class AgendaView : VistaBase
                 ActualizarDetalle(seleccionada);
             }
         }
-        catch (ApiException ex) when (ex.StatusCode == System.Net.HttpStatusCode.BadRequest && _fecha.DayOfWeek == DayOfWeek.Sunday)
+        catch (Exception) when (fechaPedida != _fecha)
+        {
+            // El error era del día anterior: se ignora y se carga el día nuevo
+            _recargarAlTerminar = true;
+        }
+        catch (ApiException ex) when (ex.StatusCode == System.Net.HttpStatusCode.BadRequest && fechaPedida.DayOfWeek == DayOfWeek.Sunday)
         {
             _agendaActual = null;
             LimpiarBloques();

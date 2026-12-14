@@ -6,6 +6,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -82,6 +83,18 @@ public class ReservaConfirmadaFragment extends Fragment {
         // Cambia directamente a la pestaña inferior "Mis sesiones" (M-08)
         view.findViewById(R.id.btnVerMisSesiones).setOnClickListener(v ->
                 ((MainActivity) requireActivity()).irAPestana(R.id.nav_sesiones));
+
+        // CA3: «atrás» no vuelve a M-05 con la misma franja (la reserva ya está hecha).
+        // Se quitan M-07 y M-05 de la pila y se vuelve al detalle del servicio (M-04).
+        requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(),
+                new OnBackPressedCallback(true) {
+                    @Override
+                    public void handleOnBackPressed() {
+                        FragmentManager fm = requireActivity().getSupportFragmentManager();
+                        fm.popBackStack();   // M-07
+                        fm.popBackStack();   // M-05
+                    }
+                });
 
         // Limpia el historial de pantallas abiertas y vuelve a Inicio (M-03)
         view.findViewById(R.id.btnVolverInicioConfirmada).setOnClickListener(v ->
