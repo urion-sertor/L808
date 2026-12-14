@@ -149,16 +149,26 @@ public class FormLogin : Form
             SesionManager.ActualizarTrabajador(trabajador);
             L808Context.Actual.MostrarPrincipal();
         }
-        catch (ApiException)               // 401: caducada o no válida → se pide login
+        catch (ApiException ex) when (ex.EsSesionCaducada)   // 401: caducada o no válida → se pide login
         {
             SesionManager.Cerrar();
             Ocupado(false, "La sesión ha caducado. Vuelve a iniciar sesión.");
             txtUsuario.Focus();
         }
+        catch (ApiException ex)            // 500 u otro error: la sesión no ha caducado, se enseña el detail
+        {
+            ApiClient.Instancia.Token = null;   // se queda el archivo para la próxima vez
+            Ocupado(false, ex.Detail);
+        }
         catch (SinConexionException)
         {
             ApiClient.Instancia.Token = null;   // se queda el archivo para la próxima vez
             Ocupado(false, "Sin conexión con el servidor. Comprueba que la API está encendida.");
+        }
+        catch (Exception ex)
+        {
+            ApiClient.Instancia.Token = null;
+            Ocupado(false, "Error inesperado: " + ex.Message);
         }
     }
 
@@ -190,6 +200,10 @@ public class FormLogin : Form
         catch (SinConexionException)
         {
             Ocupado(false, "Sin conexión con el servidor. Comprueba que la API está encendida.");
+        }
+        catch (Exception ex)
+        {
+            Ocupado(false, "Error inesperado: " + ex.Message);
         }
     }
 

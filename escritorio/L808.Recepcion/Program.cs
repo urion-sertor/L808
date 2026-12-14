@@ -6,6 +6,15 @@ internal static class Program
     private static void Main()
     {
         ApplicationConfiguration.Initialize();
+
+        // Red de seguridad: si algún error se escapa en el hilo de la interfaz (por ejemplo, en un
+        // evento async), se avisa con un mensaje y la app sigue abierta en lugar de cerrarse.
+        Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+        Application.ThreadException += (_, e) =>
+            MessageBox.Show(
+                "Ha ocurrido un error inesperado: " + e.Exception.Message + "\n\nLa aplicación sigue abierta; puedes seguir trabajando.",
+                "L808", MessageBoxButtons.OK, MessageBoxIcon.Error);
+
         Application.Run(new L808Context());
     }
 }
