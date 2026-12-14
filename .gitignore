@@ -27,5 +27,8 @@ movil/.kotlin/
 movil/local.properties
 movil/.idea/
 *.apk
-# ...menos el APK final de la entrega, que sí se sube
-!entregables/*.apk
+
+# Ejecutables generados por entregables/empaquetar.ps1: van en el zip de la entrega, no en Git
+# (el .exe pesa más de 100 MB y GitHub no lo acepta)
+entregables/*.exe
+entregables/*.apk
