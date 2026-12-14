@@ -6,6 +6,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -68,6 +69,8 @@ public class ElegirHoraFragment extends Fragment {
     private MaterialButton btnConfirmar;
     private MaterialCardView cardError;
     private TextView tvMensajeError;
+    private ProgressBar cargandoFranjas;
+    private TextView tvSinHorasLibres;
     private FranjaAdapter franjaAdapter;
 
     private Call<Disponibilidad> llamadaDisponibilidad;
@@ -108,6 +111,8 @@ public class ElegirHoraFragment extends Fragment {
         RecyclerView rvDias = view.findViewById(R.id.rvDias);
         tvTituloHorasLibres = view.findViewById(R.id.tvTituloHorasLibres);
         RecyclerView rvFranjas = view.findViewById(R.id.rvFranjas);
+        cargandoFranjas = view.findViewById(R.id.cargandoFranjas);
+        tvSinHorasLibres = view.findViewById(R.id.tvSinHorasLibres);
         cardError = view.findViewById(R.id.cardErrorReserva);
         tvMensajeError = view.findViewById(R.id.tvMensajeErrorReserva);
         layoutResumenSesion = view.findViewById(R.id.layoutResumenSesion);
@@ -165,11 +170,22 @@ public class ElegirHoraFragment extends Fragment {
             llamadaDisponibilidad.cancel();
         }
 
+        // Se quitan ya las franjas del día anterior, para que no se pueda reservar
+        // una de ellas mientras llegan las del día nuevo (CA7: indicador de carga)
+        franjasActuales.clear();
+        franjaSeleccionadaPos = -1;
+        franjaAdapter.notifyDataSetChanged();
+        actualizarEstadoSeleccion();
+        tvSinHorasLibres.setVisibility(View.GONE);
+        cargandoFranjas.setVisibility(View.VISIBLE);
+
         llamadaDisponibilidad = ApiClient.api().disponibilidad(fecha.toString(), idServicio);
         llamadaDisponibilidad.enqueue(new ApiCallback<Disponibilidad>() {
             @Override
             public void onOk(Disponibilidad disp) {
-                if (!isAdded() || disp == null) return;
+                if (!isAdded()) return;
+                cargandoFranjas.setVisibility(View.GONE);
+                if (disp == null) return;
                 franjasActuales.clear();
                 franjaSeleccionadaPos = -1;
                 actualizarEstadoSeleccion();
@@ -188,12 +204,26 @@ public class ElegirHoraFragment extends Fragment {
                 if (disp.franjas != null) {
                     franjasActuales.addAll(disp.franjas);
                 }
+
+                // CA7: si no queda ninguna franja libre, se avisa en lugar de la cuadrícula
+                boolean hayLibres = false;
+                for (Franja f : franjasActuales) {
+                    if (f.libre) {
+                        hayLibres = true;
+                        break;
+                    }
+                }
+                if (!hayLibres) {
+                    franjasActuales.clear();
+                    tvSinHorasLibres.setVisibility(View.VISIBLE);
+                }
                 franjaAdapter.notifyDataSetChanged();
             }
 
             @Override
             public void onError(ApiError error) {
                 if (!isAdded()) return;
+                cargandoFranjas.setVisibility(View.GONE);
                 if (!SinConexionFragment.abrirSiHaceFalta(ElegirHoraFragment.this, error)) {
                     tvMensajeError.setText(error.detail);
                     cardError.setVisibility(View.VISIBLE);

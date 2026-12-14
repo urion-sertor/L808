@@ -78,12 +78,38 @@
         android:textSize="15sp"
         android:textStyle="bold" />
 
-    <!-- Cuadrícula de franjas cada 30 min / 1 h (CA3) -->
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvFranjas"
+    <!-- Cuadrícula de franjas cada 30 min / 1 h (CA3), con su indicador de carga
+         y el mensaje cuando no queda ninguna libre (CA7) -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1" />
+        android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvFranjas"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <ProgressBar
+            android:id="@+id/cargandoFranjas"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="32dp"
+            android:indeterminateTint="@color/verde_principal"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tvSinHorasLibres"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            android:gravity="center"
+            android:text="No quedan horas libres este día. Prueba otro."
+            android:textColor="@color/texto_secundario"
+            android:textSize="14sp"
+            android:visibility="gone" />
+    </FrameLayout>
 
     <!-- Banner de error M-06 (409 Estudio lleno / 400) -->
     <com.google.android.material.card.MaterialCardView
