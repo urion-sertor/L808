@@ -32,3 +32,4 @@ movil/.idea/
 # (el .exe pesa más de 100 MB y GitHub no lo acepta)
 entregables/*.exe
 entregables/*.apk
+entregables/*.mp4

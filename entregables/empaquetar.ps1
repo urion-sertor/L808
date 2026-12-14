@@ -69,6 +69,10 @@ New-Item -ItemType Directory -Path (Join-Path $tmp "2_Memoria_tecnica"), (Join-P
 Copy-Item (Join-Path $docs "Memoria_Frontend_L808.pdf") (Join-Path $tmp "2_Memoria_tecnica")
 Copy-Item (Join-Path $docs "Pruebas_E2E.md") (Join-Path $tmp "3_Pruebas_E2E")
 Copy-Item (Join-Path $docs "Presentacion_L808_Sprint3.pdf") (Join-Path $tmp "4_Presentacion")
+Get-ChildItem $ent -Filter *.mp4 -ErrorAction SilentlyContinue | ForEach-Object {
+    Copy-Item $_.FullName (Join-Path $tmp "3_Pruebas_E2E")
+    Write-Host "Vídeo añadido: $($_.Name)"
+}
 if (Select-String -Path (Join-Path $docs "Pruebas_E2E.md") -Pattern "PEGAR_AQUI" -Quiet) {
     Write-Host "OJO: falta pegar el enlace del vídeo en docs\Pruebas_E2E.md" -ForegroundColor Yellow
 }

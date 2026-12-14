@@ -1,14 +1,16 @@
 # L808 · Pruebas de extremo a extremo (Sprint 3)
 
-**Vídeo (máx. 3 min):** PEGAR_AQUI_EL_ENLACE_DEL_VIDEO
+**Vídeo de la prueba E2E (1 min):** `GrabacionProyecto.mp4`, en esta misma carpeta del zip. Se ve el login en las dos apps, una reserva hecha desde el móvil (L808-A041, miércoles 16, 22:00) y cómo aparece sola en la agenda del escritorio.
+
+**Vídeo extra (3 min):** `Video_movil.mp4`, recorrido por la app móvil (registro, login, catálogo, reservar, mis sesiones, perfil).
 
 **Preparación:** base de datos recién importada (`database/l808.sql`), API encendida (`uvicorn app.main:app --reload`), emulador con la app móvil y app de escritorio abiertas a la vez.
 
 | # | Acción | Resultado esperado | Resultado obtenido |
 |---|---|---|---|
-| 1 | Escritorio: entrar como `dani.recepcion` / `recepcion808` y abrir la agenda de un día futuro | Se ve la rejilla de 19:00 a 04:00 |  |
-| 2 | Móvil: entrar como `djgroma@gmail.com` / `cabina808` y reservar una franja libre de ese día | M-07 «Reserva confirmada» con su código L808-A### |  |
-| 3 | Escritorio: sin tocar nada | La reserva aparece sola en la agenda en menos de 10 s (refresco automático) |  |
+| 1 | Escritorio: entrar como `dani.recepcion` / `recepcion808` y abrir la agenda de un día futuro | Se ve la rejilla de 19:00 a 04:00 | ✔ (vídeo) |
+| 2 | Móvil: entrar como `djgroma@gmail.com` / `cabina808` y reservar una franja libre de ese día | M-07 «Reserva confirmada» con su código L808-A### | ✔ L808-A041 (vídeo) |
+| 3 | Escritorio: sin tocar nada | La reserva aparece sola en la agenda en menos de 10 s (refresco automático) | ✔ (vídeo) |
 | 4 | Escritorio: «Nueva reserva» por teléfono a otra hora del mismo día | Aparece en la agenda |  |
 | 5 | Móvil: volver a elegir hora ese día | La franja de la reserva telefónica sale tachada |  |
 | 6 | Móvil: intentar reservar justo esa franja | Aviso «Estudio lleno…» (409) y las horas se recargan |  |
