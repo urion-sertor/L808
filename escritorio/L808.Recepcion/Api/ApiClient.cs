@@ -215,6 +215,10 @@ public class ApiClient
         {
             // La respuesta no era JSON: nos quedamos con "Error 500", etc.
         }
+        // 500 u otro 5xx: fallo interno de la API. Mensaje común de la constitución.
+        if ((int)respuesta.StatusCode >= 500)
+            detail = "Ha fallado algo en el servidor. Inténtalo de nuevo.";
+
         return new ApiException(respuesta.StatusCode, detail, errores);
     }
 

@@ -228,7 +228,11 @@ public class BuscarReservasView : VistaBase
     private void LimpiarFilas()
     {
         panelResultados.SuspendLayout();
-        var filas = panelResultados.Controls.Cast<Control>().Where(c => c != panelVacioE04b).ToList();
+        // Se borran las filas, pero no el panel de E-04b ni la etiqueta "Cargando…" de VistaBase
+        // (si se liberaba esa etiqueta, la siguiente búsqueda con filtros cerraba la app).
+        var filas = panelResultados.Controls.Cast<Control>()
+            .Where(c => c != panelVacioE04b && !EsEtiquetaEstado(c))
+            .ToList();
         foreach (var f in filas)
         {
             panelResultados.Controls.Remove(f);

@@ -26,7 +26,11 @@ namespace L808.Recepcion.Vistas;
 /// </summary>
 public class VistaBase : UserControl
 {
-    private readonly Label _lblEstadoVista = new()
+    // Etiqueta de "Cargando…" / vacío. No es readonly: si una vista la borra sin querer
+    // (por ejemplo, al limpiar las filas de una tabla), se vuelve a crear en vez de fallar.
+    private Label _lblEstadoVista = CrearEtiquetaEstado();
+
+    private static Label CrearEtiquetaEstado() => new()
     {
         Dock = DockStyle.Fill,
         TextAlign = ContentAlignment.MiddleCenter,
@@ -35,6 +39,12 @@ public class VistaBase : UserControl
         BackColor = Color.Transparent,
         Visible = false,
     };
+
+    /// <summary>
+    /// true si el control es la etiqueta de estado de VistaBase. Las vistas que vacían
+    /// un contenedor a mano (Controls.Remove + Dispose) deben saltársela.
+    /// </summary>
+    protected bool EsEtiquetaEstado(Control control) => ReferenceEquals(control, _lblEstadoVista);
 
     /// <summary>Contenedor donde se muestran los mensajes de estado (cargando / vacío). Por defecto, toda la vista.</summary>
     protected Control? ContenedorEstado { get; set; }
@@ -67,12 +77,16 @@ public class VistaBase : UserControl
     /// <summary>Oculta el indicador de estado (cargando / vacío).</summary>
     protected void OcultarEstado()
     {
-        _lblEstadoVista.Visible = false;
+        if (!_lblEstadoVista.IsDisposed)
+            _lblEstadoVista.Visible = false;
     }
 
     private void MostrarEstado(string texto, Color color, Font fuente)
     {
         var padre = ContenedorEstado ?? this;
+        if (_lblEstadoVista.IsDisposed)
+            _lblEstadoVista = CrearEtiquetaEstado();
+
         if (_lblEstadoVista.Parent != padre)
         {
             _lblEstadoVista.Parent?.Controls.Remove(_lblEstadoVista);
