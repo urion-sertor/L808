@@ -268,9 +268,9 @@ INSERT INTO reservas (codigo_reserva, id_cliente, id_servicio, id_trabajador_reg
 
 --  Próximas reservas (para probar "Próximas" en el móvil y la agenda futura)
 INSERT INTO reservas (codigo_reserva, id_cliente, id_servicio, id_trabajador_registro, inicio, fin, precio, origen, estado) VALUES
-('L808-A037', 1, 2, NULL, '2026-12-04 22:00:00', '2026-12-04 23:00:00',  25.00, 'APP',        'CONFIRMADA'),
-('L808-A038', 2, 4, 2,    '2026-12-04 23:00:00', '2026-12-05 04:00:00', 150.00, 'PRESENCIAL', 'CONFIRMADA'),
-('L808-A039', 3, 3, 1,    '2026-12-05 20:00:00', '2026-12-05 22:00:00',  45.00, 'TELEFONO',   'CONFIRMADA');
+('L808-A037', 1, 2, NULL, '2027-12-03 22:00:00', '2027-12-03 23:00:00',  25.00, 'APP',        'CONFIRMADA'),
+('L808-A038', 2, 4, 2,    '2027-12-03 23:00:00', '2027-12-04 04:00:00', 150.00, 'PRESENCIAL', 'CONFIRMADA'),
+('L808-A039', 3, 3, 1,    '2027-12-04 20:00:00', '2027-12-04 22:00:00',  45.00, 'TELEFONO',   'CONFIRMADA');
 
 --  Días cerrados de ejemplo (pantalla E-07 Horario y festivos)
 INSERT INTO dias_cerrados (fecha, motivo, id_trabajador) VALUES

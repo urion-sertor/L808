@@ -12,7 +12,7 @@
 
 ```
 PATCH /api/agenda/reservas/{codigo}/mover          (token de trabajador)
-{ "inicio": "2026-12-05T23:00:00" }
+{ "inicio": "2027-12-04T23:00:00" }
 ```
 
 - Mantiene el servicio, la duración, el cliente, el origen y el precio. Solo cambia `inicio` y `fin`.
